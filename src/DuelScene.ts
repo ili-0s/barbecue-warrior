@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
-import { TUNING } from './config';
-import { Fighter } from './Fighter';
+import { ARENA, TUNING } from './config';
+import { Fighter, type AttackHeight } from './Fighter';
 
 const PANEER = 0xf5e6c8;
 const CAPSICUM = 0x3f9b45;
@@ -13,6 +13,7 @@ export class DuelScene extends Phaser.Scene {
   started = false;
 
   private canRestartAt = 0;
+  private keys!: Record<'left' | 'right' | 'jump' | 'down' | 'shift', Phaser.Input.Keyboard.Key>;
   private hud!: Phaser.GameObjects.Text;
   private message!: Phaser.GameObjects.Text;
 
@@ -27,21 +28,37 @@ export class DuelScene extends Phaser.Scene {
     this.started = false;
 
     this.add.rectangle(480, 470, 960, 140, 0x3a2a22); // ground
-    this.player = new Fighter(this, 360, 350, PANEER, 1, TUNING.playerHealth);
-    this.enemy = new Fighter(this, 600, 350, CAPSICUM, -1, TUNING.enemyHealth);
+    this.player = new Fighter(this, 300, PANEER, 1, TUNING.playerHealth);
+    this.enemy = new Fighter(this, 660, CAPSICUM, -1, TUNING.enemyHealth);
     this.startEnemyWait();
 
     const style = { fontFamily: 'sans-serif', color: '#ffffff', align: 'center' };
     this.hud = this.add.text(480, 30, '', { ...style, fontSize: '24px' }).setOrigin(0.5, 0);
     this.message = this.add.text(480, 180, '', { ...style, fontSize: '44px' }).setOrigin(0.5);
     this.add
-      .text(480, 500, 'RIGHT CLICK: parry when the opponent flashes red\nLEFT CLICK: strike while it is stunned', {
+      .text(480, 480, [
+        'A / D: move      W: jump      SHIFT or S: crouch',
+        'RIGHT CLICK: parry      LEFT CLICK: strike a stunned opponent',
+        'HIGH attack: duck or parry      LOW attack: jump or parry',
+      ], {
         ...style,
         fontSize: '18px',
       })
       .setOrigin(0.5);
     this.updateHud();
     this.message.setText('Click to start');
+
+    this.keys = this.input.keyboard!.addKeys({
+      left: 'A',
+      right: 'D',
+      jump: 'W',
+      down: 'S',
+      shift: 'SHIFT',
+    }) as typeof this.keys;
+    // Jump on the key press itself, so that a very quick tap still counts.
+    this.keys.jump.off('down').on('down', () => {
+      if (this.started && !this.over) this.player.jump();
+    });
 
     this.input.mouse?.disableContextMenu();
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
@@ -62,8 +79,40 @@ export class DuelScene extends Phaser.Scene {
   // Runs about 60 times a second. This is the "game loop".
   update(_time: number, delta: number) {
     if (!this.started || this.over) return;
+    this.movePlayer(delta);
+    this.moveEnemy(delta);
     if (this.player.tick(delta)) this.nextPlayerState();
     if (!this.over && this.enemy.tick(delta)) this.nextEnemyState();
+  }
+
+  private movePlayer(delta: number) {
+    const { left, right, down, shift } = this.keys;
+    this.player.crouching = (down.isDown || shift.isDown) && !this.player.airborne;
+
+    // Attacking or crouching roots you to the spot.
+    const busy = this.player.state === 'windup' || this.player.state === 'recover';
+    if (busy || this.player.crouching) return;
+
+    const direction = Number(right.isDown) - Number(left.isDown); // -1, 0 or 1
+    const x = this.player.x + (direction * TUNING.walkSpeed * delta) / 1000;
+    this.player.x = Phaser.Math.Clamp(x, ARENA.minX, this.enemy.x - TUNING.minGap);
+  }
+
+  private moveEnemy(delta: number) {
+    const { state } = this.enemy;
+    let step = 0;
+
+    if ((state === 'ready' || state === 'windup') && this.distance() > TUNING.enemyDistance) {
+      step = (TUNING.enemyWalkSpeed * delta) / 1000;
+    } else if (state === 'lunge') {
+      step = (TUNING.lungeStep * delta) / TUNING.enemyLungeMs;
+    }
+
+    this.enemy.x = Math.max(this.enemy.x - step, this.player.x + TUNING.minGap);
+  }
+
+  private distance() {
+    return this.enemy.x - this.player.x;
   }
 
   private attack() {
@@ -91,9 +140,15 @@ export class DuelScene extends Phaser.Scene {
   private nextEnemyState() {
     switch (this.enemy.state) {
       case 'ready':
-        this.enemy.setState('windup', this.randomMs(TUNING.enemyWindupMs));
+        // Only attack from close enough; otherwise keep walking in.
+        if (this.distance() <= TUNING.reach) {
+          this.enemy.setState('windup', this.randomMs(TUNING.enemyWindupMs));
+        } else {
+          this.enemy.setState('ready', 100);
+        }
         break;
       case 'windup':
+        this.enemy.attackHeight = this.chooseAttackHeight();
         this.enemy.setState('lunge', TUNING.enemyLungeMs);
         break;
       case 'lunge':
@@ -104,12 +159,25 @@ export class DuelScene extends Phaser.Scene {
     }
   }
 
+  // Holding crouch forever doesn't work: the opponent goes low against it.
+  private chooseAttackHeight(): AttackHeight {
+    if (this.player.crouching) return 'low';
+    if (this.player.airborne) return 'high';
+    return Phaser.Math.Between(0, 1) === 0 ? 'high' : 'low';
+  }
+
   private startEnemyWait() {
+    this.enemy.attackHeight = null;
     this.enemy.setState('ready', this.randomMs(TUNING.enemyWaitMs));
   }
 
   private resolvePlayerHit() {
     const special = this.streak >= TUNING.parriesForSpecial;
+
+    if (this.distance() > TUNING.reach) {
+      this.say('Too far');
+      return;
+    }
 
     // The opponent's guard stops normal attacks unless it is stunned.
     if (this.enemy.state !== 'stunned' && !special) {
@@ -128,11 +196,19 @@ export class DuelScene extends Phaser.Scene {
   }
 
   private resolveEnemyHit() {
-    if (this.player.state === 'parry') {
+    const inReach = this.distance() <= TUNING.reach;
+    const ducked = this.enemy.attackHeight === 'high' && this.player.crouching;
+    const jumped = this.enemy.attackHeight === 'low' && this.player.height > TUNING.jumpClearance;
+
+    if (inReach && this.player.state === 'parry') {
       this.streak += 1;
       this.player.setState('ready');
       this.enemy.setState('stunned', TUNING.enemyStunMs);
       this.say('PARRY!');
+    } else if (!inReach || ducked || jumped) {
+      // The thrust hit thin air, so the opponent is briefly open.
+      this.enemy.setState('stunned', TUNING.dodgeOpeningMs);
+      this.say('Dodged!');
     } else {
       this.player.health -= 1;
       this.streak = 0;
