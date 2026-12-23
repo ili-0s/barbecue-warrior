@@ -45,6 +45,13 @@ export const ARENA = {
   maxX: 900,
 };
 
+// The booth loop around a run: Home, Character, Results and Leaderboard.
+export const BOOTH = {
+  idleResetMs: 30000, // Results, Leaderboard, Character and Pause go back to Home after this long untouched
+  endRunPauseMs: 1800, // the "TIME'S UP" banner stays this long before Results appears
+  boardRows: 10,
+};
+
 // Everything below belongs to the side-scrolling brawler (BrawlerScene).
 // The duel above does not read any of it.
 export const BRAWLER = {
@@ -118,9 +125,14 @@ export const BRAWLER = {
     hurrySpeedScale: 2.2, // ...this much faster, so nobody is left behind
   },
 
-  // Waves
+  // Waves. A new wave arrives when you walk spawnAdvancePx past the last one,
+  // OR spawnIntervalMs after it, so holding D or standing still both lose.
   waveSize: { min: 2, max: 3 },
-  waveAdvancePx: 220, // walk this far right after a clear to meet the next wave
+  maxAliveEnemies: 5, // never more than this many enemies at once
+  spawnAdvancePx: 420, // walk this far right past the last spawn to trigger the next
+  spawnIntervalMs: 6500, // ...or wait this long since the last spawn
+  spawnEmptyDelayMs: 1500, // with nobody alive, the next wave comes after this pause
+  offscreenMarginPx: 220, // an enemy this far behind the camera is moved back ahead
   spawnAheadPx: 70, // enemies appear this far beyond the right screen edge
   spawnSpacingPx: 80,
 
@@ -131,5 +143,5 @@ export const BRAWLER = {
   pickupRadiusY: 26,
   healEveryPickups: 3, // every 3rd ingredient collected...
   healAmount: 1, // ...gives this much health back
-  skewerVisualCap: 6, // most ingredients drawn on the skewer; the HUD has the real count
+  skewerVisualCap: 10, // most ingredients drawn on the shoulder skewer; the HUD has the real count
 };

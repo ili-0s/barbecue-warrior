@@ -1,0 +1,231 @@
+import { describe, expect, it } from 'vitest';
+import { applyInitialsKey, IdleTimer } from './idle';
+import {
+  LEADERBOARD_KEY,
+  LeaderboardService,
+  MAX_ENTRIES,
+  parseEntries,
+  rankFor,
+  sortEntries,
+  type ScoreEntry,
+  type StorageLike,
+} from './LeaderboardService';
+
+function entry(initials: string, score: number, avgReactionMs: number | null = 300): ScoreEntry {
+  return { initials, score, avgReactionMs, maxStreak: 0, ingredientId: 'paneer' };
+}
+
+class FakeStorage implements StorageLike {
+  data = new Map<string, string>();
+  getItem(key: string) {
+    return this.data.get(key) ?? null;
+  }
+  setItem(key: string, value: string) {
+    this.data.set(key, value);
+  }
+}
+
+class BrokenStorage implements StorageLike {
+  getItem(): string | null {
+    throw new Error('blocked');
+  }
+  setItem(): void {
+    throw new Error('blocked');
+  }
+}
+
+describe('sortEntries', () => {
+  it('puts the higher score first', () => {
+    expect(sortEntries([entry('AAA', 3), entry('BBB', 9), entry('CCC', 5)]).map((e) => e.initials)).toEqual([
+      'BBB',
+      'CCC',
+      'AAA',
+    ]);
+  });
+
+  it('breaks a tie with the faster average reaction time', () => {
+    const sorted = sortEntries([entry('SLO', 5, 400), entry('FAS', 5, 180)]);
+    expect(sorted.map((e) => e.initials)).toEqual(['FAS', 'SLO']);
+  });
+
+  it('ranks a player who never parried below a tied player who did', () => {
+    const sorted = sortEntries([entry('NOP', 5, null), entry('PAR', 5, 900)]);
+    expect(sorted.map((e) => e.initials)).toEqual(['PAR', 'NOP']);
+  });
+
+  it('keeps the earlier entry first on a full tie, and does not change the input', () => {
+    const input = [entry('ONE', 5, 300), entry('TWO', 5, 300)];
+    expect(sortEntries(input).map((e) => e.initials)).toEqual(['ONE', 'TWO']);
+    expect(input[0].initials).toBe('ONE');
+  });
+});
+
+describe('parseEntries', () => {
+  it('returns an empty board for missing or broken data', () => {
+    expect(parseEntries(null)).toEqual([]);
+    expect(parseEntries('not json')).toEqual([]);
+    expect(parseEntries('{"a":1}')).toEqual([]);
+  });
+
+  it('drops malformed entries and keeps the good ones', () => {
+    const raw = JSON.stringify([entry('GOO', 4), { initials: 'bad', score: 9 }, { initials: 'XYZ', score: 'x' }, null]);
+    expect(parseEntries(raw).map((e) => e.initials)).toEqual(['GOO']);
+  });
+});
+
+describe('rankFor', () => {
+  it('gives the rank a new score would take', () => {
+    const board = [entry('AAA', 9), entry('BBB', 5)];
+    expect(rankFor(board, entry('NEW', 7))).toBe(2);
+    expect(rankFor(board, entry('NEW', 1))).toBe(3);
+  });
+
+  it('returns null when the board is full of better scores', () => {
+    const board = Array.from({ length: MAX_ENTRIES }, (_, i) => entry('AAA', 20 - i));
+    expect(rankFor(board, entry('LOW', 1))).toBeNull();
+  });
+});
+
+describe('LeaderboardService with working storage', () => {
+  it('saves, sorts and reloads scores', () => {
+    const storage = new FakeStorage();
+    const board = new LeaderboardService(storage);
+    board.add(entry('AAA', 3));
+    board.add(entry('BBB', 8));
+
+    const reloaded = new LeaderboardService(storage).load();
+    expect(reloaded.map((e) => e.initials)).toEqual(['BBB', 'AAA']);
+    expect(storage.data.has(LEADERBOARD_KEY)).toBe(true);
+    expect(board.isInMemory).toBe(false);
+  });
+
+  it('keeps only the top 10', () => {
+    const board = new LeaderboardService(new FakeStorage());
+    for (let i = 0; i < 14; i++) board.add(entry('AAA', i));
+    const scores = board.load().map((e) => e.score);
+    expect(scores).toHaveLength(MAX_ENTRIES);
+    expect(scores[0]).toBe(13);
+  });
+
+  it('reports the rank of the added score', () => {
+    const board = new LeaderboardService(new FakeStorage());
+    expect(board.add(entry('AAA', 5))).toBe(1);
+    expect(board.add(entry('BBB', 9))).toBe(1);
+    expect(board.add(entry('CCC', 1))).toBe(3);
+  });
+
+  it('says whether a score qualifies', () => {
+    const board = new LeaderboardService(new FakeStorage());
+    expect(board.qualifies(0, null)).toBe(true); // an empty board has room
+    for (let i = 0; i < MAX_ENTRIES; i++) board.add(entry('AAA', 10 + i));
+    expect(board.qualifies(5, 100)).toBe(false);
+    expect(board.qualifies(50, 100)).toBe(true);
+  });
+});
+
+describe('LeaderboardService when storage is blocked', () => {
+  it('falls back to memory without throwing', () => {
+    const board = new LeaderboardService(new BrokenStorage());
+    expect(board.load()).toEqual([]);
+    board.add(entry('AAA', 4));
+    board.add(entry('BBB', 6));
+    expect(board.load().map((e) => e.initials)).toEqual(['BBB', 'AAA']);
+    expect(board.isInMemory).toBe(true);
+  });
+
+  it('works with no storage at all', () => {
+    const board = new LeaderboardService(null);
+    board.add(entry('AAA', 2));
+    expect(board.load()).toHaveLength(1);
+    expect(board.isInMemory).toBe(true);
+  });
+
+  it('keeps earlier scores when storage fails on a later save', () => {
+    class FlakyStorage extends FakeStorage {
+      fail = false;
+      setItem(key: string, value: string) {
+        if (this.fail) throw new Error('quota');
+        super.setItem(key, value);
+      }
+    }
+    const storage = new FlakyStorage();
+    const board = new LeaderboardService(storage);
+    board.add(entry('AAA', 2));
+    storage.fail = true;
+    board.add(entry('BBB', 7));
+    expect(board.load().map((e) => e.initials)).toEqual(['BBB', 'AAA']);
+  });
+});
+
+describe('cross-tab sync', () => {
+  function fakeWindow() {
+    const handlers = new Set<(event: Event) => void>();
+    return {
+      handlers,
+      addEventListener: (_type: string, handler: (event: Event) => void) => void handlers.add(handler),
+      removeEventListener: (_type: string, handler: (event: Event) => void) => void handlers.delete(handler),
+      fire: (key: string | null) => handlers.forEach((h) => h({ key } as unknown as Event)),
+    };
+  }
+
+  it('calls back for the leaderboard key and for a cleared storage only', () => {
+    const win = fakeWindow();
+    let calls = 0;
+    new LeaderboardService(new FakeStorage()).subscribe(() => (calls += 1), win as never);
+    win.fire('something-else');
+    expect(calls).toBe(0);
+    win.fire(LEADERBOARD_KEY);
+    win.fire(null);
+    expect(calls).toBe(2);
+  });
+
+  it('stops listening after unsubscribe', () => {
+    const win = fakeWindow();
+    const stop = new LeaderboardService(new FakeStorage()).subscribe(() => undefined, win as never);
+    expect(win.handlers.size).toBe(1);
+    stop();
+    expect(win.handlers.size).toBe(0);
+  });
+});
+
+describe('IdleTimer', () => {
+  it('fires once after the limit', () => {
+    const timer = new IdleTimer(30000);
+    expect(timer.tick(29999)).toBe(false);
+    expect(timer.tick(1)).toBe(true);
+    expect(timer.tick(1000)).toBe(false);
+  });
+
+  it('restarts on touch', () => {
+    const timer = new IdleTimer(30000);
+    timer.tick(20000);
+    timer.touch();
+    expect(timer.tick(20000)).toBe(false);
+    expect(timer.remainingMs).toBe(10000);
+    expect(timer.tick(10000)).toBe(true);
+  });
+
+  it('can fire again after a touch', () => {
+    const timer = new IdleTimer(1000);
+    expect(timer.tick(1000)).toBe(true);
+    timer.touch();
+    expect(timer.tick(1000)).toBe(true);
+  });
+});
+
+describe('applyInitialsKey', () => {
+  it('types capital letters up to three', () => {
+    let text = '';
+    for (const key of ['a', 'B', 'c', 'd']) text = applyInitialsKey(text, key);
+    expect(text).toBe('ABC');
+  });
+
+  it('ignores digits, symbols and named keys', () => {
+    for (const key of ['1', ' ', 'Enter', 'Shift', '-', 'é']) expect(applyInitialsKey('A', key)).toBe('A');
+  });
+
+  it('backspace removes the last letter and is safe when empty', () => {
+    expect(applyInitialsKey('AB', 'Backspace')).toBe('A');
+    expect(applyInitialsKey('', 'Backspace')).toBe('');
+  });
+});

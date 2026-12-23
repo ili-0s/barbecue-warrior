@@ -1,6 +1,6 @@
-// India's ten vegetarian skewer ingredients. Every enemy runs the same AI
-// (src/combat/EnemyBrain.ts); these numbers are what make them feel different.
-// Times are in milliseconds, speeds in pixels per second.
+// India's ten skewer ingredients (veg and non-veg), listed easy to hard. Every
+// enemy runs the same AI (src/combat/EnemyBrain.ts); these numbers are what
+// make them feel different. Times are in milliseconds, speeds in pixels per second.
 
 export interface IngredientStats {
   hp: number;
@@ -11,10 +11,13 @@ export interface IngredientStats {
   recoverMs: number; // pause after a thrust
 }
 
+export type IngredientShape = 'block' | 'bulb' | 'round' | 'long' | 'curved' | 'wedge';
+
 export interface IngredientLook {
   colour: number; // body
   accent: number; // trim, and the mini version threaded on the skewer
   scale: number; // 1 = the size of the player
+  shape: IngredientShape; // silhouette; the real art arrives in Phase 3
 }
 
 export interface IngredientDef {
@@ -29,72 +32,72 @@ export const ROSTER: readonly IngredientDef[] = [
   {
     id: 'paneer',
     name: 'Paneer',
-    unlockAt: 0.55,
-    stats: { hp: 4, moveSpeed: 130, windupMs: 620, lungeMs: 230, lungeSpeed: 350, recoverMs: 450 },
-    look: { colour: 0xf5e6c8, accent: 0xd9b382, scale: 1 },
+    unlockAt: 0,
+    stats: { hp: 2, moveSpeed: 125, windupMs: 760, lungeMs: 250, lungeSpeed: 310, recoverMs: 500 },
+    look: { colour: 0xf5e6c8, accent: 0xd9b382, scale: 1, shape: 'block' },
   },
   {
     id: 'capsicum',
     name: 'Capsicum',
     unlockAt: 0,
-    stats: { hp: 3, moveSpeed: 125, windupMs: 720, lungeMs: 250, lungeSpeed: 320, recoverMs: 480 },
-    look: { colour: 0x3f9b45, accent: 0x2a6b30, scale: 1 },
+    stats: { hp: 3, moveSpeed: 120, windupMs: 740, lungeMs: 250, lungeSpeed: 320, recoverMs: 480 },
+    look: { colour: 0x3f9b45, accent: 0x2a6b30, scale: 1.1, shape: 'bulb' },
   },
   {
     id: 'onion',
     name: 'Onion',
     unlockAt: 0,
     stats: { hp: 2, moveSpeed: 135, windupMs: 740, lungeMs: 250, lungeSpeed: 320, recoverMs: 480 },
-    look: { colour: 0xb565a7, accent: 0xe8c7e0, scale: 0.9 },
+    look: { colour: 0xb565a7, accent: 0xe8c7e0, scale: 0.95, shape: 'bulb' },
   },
   {
     id: 'tomato',
     name: 'Tomato',
-    unlockAt: 0,
-    stats: { hp: 2, moveSpeed: 120, windupMs: 800, lungeMs: 260, lungeSpeed: 300, recoverMs: 500 },
-    look: { colour: 0xe5433a, accent: 0x4c9a3b, scale: 0.9 },
+    unlockAt: 0.12,
+    stats: { hp: 3, moveSpeed: 130, windupMs: 700, lungeMs: 240, lungeSpeed: 330, recoverMs: 470 },
+    look: { colour: 0xe5433a, accent: 0x4c9a3b, scale: 0.95, shape: 'round' },
   },
   {
-    id: 'potato',
-    name: 'Potato',
-    unlockAt: 0.35,
-    stats: { hp: 5, moveSpeed: 95, windupMs: 820, lungeMs: 280, lungeSpeed: 280, recoverMs: 600 },
-    look: { colour: 0xb98b56, accent: 0x8a6238, scale: 1.2 },
+    id: 'chicken_tikka',
+    name: 'Chicken Tikka',
+    unlockAt: 0.22,
+    stats: { hp: 4, moveSpeed: 125, windupMs: 690, lungeMs: 240, lungeSpeed: 330, recoverMs: 480 },
+    look: { colour: 0xd9622b, accent: 0x7a2e12, scale: 1.1, shape: 'block' },
   },
   {
     id: 'mushroom',
     name: 'Mushroom',
-    unlockAt: 0.15,
-    stats: { hp: 2, moveSpeed: 150, windupMs: 660, lungeMs: 230, lungeSpeed: 340, recoverMs: 450 },
-    look: { colour: 0xd8c7b0, accent: 0x8f7a63, scale: 0.85 },
+    unlockAt: 0.32,
+    stats: { hp: 3, moveSpeed: 145, windupMs: 660, lungeMs: 230, lungeSpeed: 340, recoverMs: 450 },
+    look: { colour: 0xd8c7b0, accent: 0x8f7a63, scale: 0.9, shape: 'bulb' },
   },
   {
-    id: 'cauliflower',
-    name: 'Cauliflower',
+    id: 'seekh_kebab',
+    name: 'Seekh Kebab',
     unlockAt: 0.45,
-    stats: { hp: 4, moveSpeed: 110, windupMs: 700, lungeMs: 250, lungeSpeed: 320, recoverMs: 520 },
-    look: { colour: 0xf3f0e2, accent: 0x7fb069, scale: 1.15 },
+    stats: { hp: 4, moveSpeed: 140, windupMs: 640, lungeMs: 230, lungeSpeed: 360, recoverMs: 450 },
+    look: { colour: 0x8a5230, accent: 0x4a2a16, scale: 1.1, shape: 'long' },
   },
   {
-    id: 'corn',
-    name: 'Corn',
-    unlockAt: 0.25,
-    stats: { hp: 3, moveSpeed: 140, windupMs: 640, lungeMs: 230, lungeSpeed: 360, recoverMs: 450 },
-    look: { colour: 0xf4c430, accent: 0x7fb03a, scale: 1 },
+    id: 'tandoori_prawn',
+    name: 'Tandoori Prawn',
+    unlockAt: 0.58,
+    stats: { hp: 3, moveSpeed: 150, windupMs: 620, lungeMs: 220, lungeSpeed: 370, recoverMs: 430 },
+    look: { colour: 0xf08a5d, accent: 0xc2452d, scale: 1, shape: 'curved' },
   },
   {
-    id: 'pineapple',
-    name: 'Pineapple',
-    unlockAt: 0.65,
-    stats: { hp: 6, moveSpeed: 100, windupMs: 680, lungeMs: 260, lungeSpeed: 340, recoverMs: 550 },
-    look: { colour: 0xe0a526, accent: 0x3c8d40, scale: 1.3 },
+    id: 'fish_tikka',
+    name: 'Fish Tikka',
+    unlockAt: 0.7,
+    stats: { hp: 5, moveSpeed: 135, windupMs: 600, lungeMs: 230, lungeSpeed: 360, recoverMs: 480 },
+    look: { colour: 0xf2b27a, accent: 0x5f9a4a, scale: 1.1, shape: 'wedge' },
   },
   {
-    id: 'green-chilli',
+    id: 'green_chilli',
     name: 'Green Chilli',
-    unlockAt: 0.75,
+    unlockAt: 0.82,
     stats: { hp: 2, moveSpeed: 185, windupMs: 480, lungeMs: 190, lungeSpeed: 440, recoverMs: 380 },
-    look: { colour: 0x58b947, accent: 0xc0392b, scale: 0.8 },
+    look: { colour: 0x1f7a2e, accent: 0xc0392b, scale: 0.85, shape: 'long' },
   },
 ];
 

@@ -23,10 +23,11 @@ export interface FighterOptions {
   facing?: 1 | -1;
   telegraphs?: boolean; // enemies flash red while winding up
   showHealthBar?: boolean;
+  carriesSkewer?: boolean; // player only: the big trophy skewer on the shoulder
 }
 
-// Skewer angle for each state, in degrees. 0 points forward, negative points up.
-const SKEWER_ANGLE: Record<BrawlerState, number> = {
+// Sword angle for each state, in degrees. 0 points forward, negative points up.
+const SWORD_ANGLE: Record<BrawlerState, number> = {
   ready: -25,
   windup: -70,
   lunge: 0,
@@ -41,7 +42,18 @@ const WARNING_RED = 0xff3b30;
 const PARRY_BLUE = 0x4fc3ff;
 const STUN_YELLOW = 0xffd60a;
 const SPECIAL_GOLD = 0xffc93c;
-const SKEWER_STEEL = 0xcfd3d8;
+const SWORD_STEEL = 0xcfd3d8;
+const SWORD_GUARD = 0xb8862b;
+const SKEWER_WOOD = 0x9a6b3c;
+
+// The shoulder skewer rests over the back, pointing up and behind. Chunks
+// slide on along its length. All of this is in the flipping `visual` container.
+const SHOULDER_X = -12;
+const SHOULDER_Y = -74;
+const SHOULDER_ANGLE = -122;
+const SHOULDER_LENGTH = 130;
+const CHUNK_START = 24;
+const CHUNK_STEP = 10;
 
 // One character on the 2.5D street. (x, y) is the point between its feet;
 // y is also its depth, so fighters lower on the screen are drawn in front.
@@ -69,8 +81,9 @@ export class BrawlerFighter {
   private readonly warningGlow: Phaser.GameObjects.Arc;
   private readonly warningMark: Phaser.GameObjects.Text;
   private readonly body: Phaser.GameObjects.Rectangle;
-  private readonly skewer: Phaser.GameObjects.Container;
-  private readonly stick: Phaser.GameObjects.Rectangle;
+  private readonly sword: Phaser.GameObjects.Container; // front hand: strikes and parries
+  private readonly blade: Phaser.GameObjects.Rectangle;
+  private readonly shoulderSkewer: Phaser.GameObjects.Container | null = null; // player only: holds the trophies
   private readonly healthBar: Phaser.GameObjects.Rectangle | null = null;
 
   constructor(scene: Phaser.Scene, x: number, y: number, look: FighterLook, options: FighterOptions) {
@@ -95,9 +108,23 @@ export class BrawlerFighter {
     this.body = scene.add.rectangle(0, 0, 70, 90, look.colour).setOrigin(0.5, 1).setRounded(14);
     const band = scene.add.rectangle(0, -26, 70, 12, look.accent);
     const eye = scene.add.circle(16, -62, 6, 0x222222);
-    this.stick = scene.add.rectangle(0, 0, 130, 6, SKEWER_STEEL).setOrigin(0, 0.5);
-    this.skewer = scene.add.container(22, -42, [this.stick]);
-    this.visual = scene.add.container(0, 0, [this.glow, this.warningGlow, this.body, band, eye, this.skewer]);
+
+    // Fencing sword: a hilt, a guard and a slim blade, held out front.
+    const grip = scene.add.rectangle(-8, 0, 16, 7, 0x5a3a22).setOrigin(0, 0.5);
+    const guard = scene.add.rectangle(8, 0, 6, 24, SWORD_GUARD);
+    this.blade = scene.add.rectangle(11, 0, 104, 4, SWORD_STEEL).setOrigin(0, 0.5);
+    this.sword = scene.add.container(22, -42, [grip, this.blade, guard]);
+
+    const props: Phaser.GameObjects.GameObject[] = [this.glow, this.warningGlow];
+    if (options.carriesSkewer) {
+      const rod = scene.add.rectangle(0, 0, SHOULDER_LENGTH, 5, SKEWER_WOOD).setOrigin(0, 0.5);
+      const handle = scene.add.rectangle(0, 0, 18, 9, 0x5a3a22).setOrigin(0, 0.5);
+      const tip = scene.add.rectangle(SHOULDER_LENGTH, 0, 8, 5, SWORD_STEEL).setOrigin(0, 0.5);
+      this.shoulderSkewer = scene.add.container(SHOULDER_X, SHOULDER_Y, [rod, handle, tip]);
+      this.shoulderSkewer.setAngle(SHOULDER_ANGLE);
+      props.push(this.shoulderSkewer); // behind the body, so it reads as carried on the back
+    }
+    this.visual = scene.add.container(0, 0, [...props, this.body, band, eye, this.sword]);
 
     const parts: Phaser.GameObjects.GameObject[] = [shadow, this.visual, this.warningMark];
     if (options.showHealthBar) {
@@ -151,13 +178,15 @@ export class BrawlerFighter {
     this.hitFlashMs = 90;
   }
 
-  // Threads a mini ingredient onto the skewer. Only the first few are drawn;
-  // skewerCount keeps the real total.
+  // Threads a mini ingredient onto the shoulder skewer. Only the first few are
+  // drawn; skewerCount keeps the real total.
   addToSkewer(colour: number) {
-    if (this.skewerCount < BRAWLER.skewerVisualCap) {
-      const chunk = this.scene.add.rectangle(36 + this.skewerCount * 15, 0, 13, 16, colour).setRounded(4);
+    if (this.shoulderSkewer && this.skewerCount < BRAWLER.skewerVisualCap) {
+      const chunk = this.scene.add
+        .rectangle(CHUNK_START + this.skewerCount * CHUNK_STEP, 0, 11, 16, colour)
+        .setRounded(4);
       chunk.setStrokeStyle(1, 0x000000, 0.4);
-      this.skewer.add(chunk);
+      this.shoulderSkewer.add(chunk);
     }
     this.skewerCount += 1;
   }
@@ -191,13 +220,13 @@ export class BrawlerFighter {
     const blinking = this.invulnerableMs > 0 && Math.floor(clockMs / 80) % 2 === 0;
     this.sprite.alpha = blinking ? 0.35 : state === 'cooldown' ? 0.6 : 1;
 
-    // How far the skewer is pushed forward: 0 = not at all, 1 = fully.
+    // How far the sword is pushed forward: 0 = not at all, 1 = fully.
     let thrust = 0;
     if (state === 'lunge' && this.duration > 0) thrust = 1 - Math.max(this.timeLeft, 0) / this.duration;
     if (state === 'recover') thrust = 1;
-    this.skewer.setPosition(22 + 40 * thrust, -42);
-    this.skewer.setAngle(SKEWER_ANGLE[state]);
-    this.stick.setFillStyle(this.specialCharged ? SPECIAL_GOLD : SKEWER_STEEL);
+    this.sword.setPosition(22 + 40 * thrust, -42);
+    this.sword.setAngle(SWORD_ANGLE[state]);
+    this.blade.setFillStyle(this.specialCharged ? SPECIAL_GOLD : SWORD_STEEL);
 
     // The telegraph: an enemy winding up flashes red. This is the cue to parry.
     // The red halo and the "!" keep it readable on ingredients that are red already.

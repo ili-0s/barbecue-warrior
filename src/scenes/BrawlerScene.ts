@@ -1,11 +1,13 @@
 import Phaser from 'phaser';
-import { BRAWLER } from '../config';
+import { BOOTH, BRAWLER } from '../config';
 import { AttackTokenManager } from '../combat/AttackTokenManager';
 import { EnemyBrain, type BrainPhase, type BrainWorld } from '../combat/EnemyBrain';
 import { computeAvgReactionMs, formatTimer, healForPickup, inBrawlerReach, waveDifficulty } from '../combat/rules';
+import { isBehindCamera, recycleX, shouldSpawnWave, spawnCount, type SpawnRules } from '../combat/waves';
 import { getIngredient, spawnPool, type IngredientDef } from '../data/roster';
 import { BrawlerFighter, type BrawlerState } from '../entities/BrawlerFighter';
 import { IngredientPickup } from '../entities/IngredientPickup';
+import { IdleTimer } from '../services/idle';
 
 interface Enemy {
   def: IngredientDef;
@@ -71,11 +73,13 @@ export class BrawlerScene extends Phaser.Scene {
   private playerDef: IngredientDef = getIngredient('paneer');
   private tokens!: AttackTokenManager;
   private nextEnemyId = 0;
-  private waveCleared = false;
-  private nextWaveX = 0;
+  private lastSpawnX = 0; // where the player stood at the last spawn
+  private lastSpawnAtMs = 0;
   private parryPressedAtMs = 0;
   private frameStartedAt = 0;
   private canRestartAt = 0;
+  private leaving = false; // the run is over and we are already heading to Results or Home
+  private pauseIdle = new IdleTimer(BOOTH.idleResetMs);
   private layers: LoopLayer[] = [];
   private keys!: Record<KeyName, Phaser.Input.Keyboard.Key>;
 
@@ -108,7 +112,10 @@ export class BrawlerScene extends Phaser.Scene {
     this.charge = 0;
     this.reactionTimesMs = [];
     this.nextEnemyId = 0;
-    this.waveCleared = false;
+    this.lastSpawnX = 0;
+    this.lastSpawnAtMs = 0;
+    this.leaving = false;
+    this.pauseIdle = new IdleTimer(BOOTH.idleResetMs);
   }
 
   create() {
@@ -116,10 +123,14 @@ export class BrawlerScene extends Phaser.Scene {
 
     this.tokens = new AttackTokenManager(BRAWLER.maxAttackers, BRAWLER.attackGapMs);
     const startY = (BRAWLER.floorMinY + BRAWLER.floorMaxY) / 2;
-    this.player = new BrawlerFighter(this, 220, startY, this.playerDef.look, { health: BRAWLER.playerHealth });
+    this.player = new BrawlerFighter(this, 220, startY, this.playerDef.look, {
+      health: BRAWLER.playerHealth,
+      carriesSkewer: true,
+    });
 
     this.buildHud();
     this.bindInput();
+    this.lastSpawnX = this.player.x;
     this.spawnWave();
     this.updateHud();
     this.showOverlay('BARBECUE WARRIOR\nSkewer Gauntlet', 'Click or press any key to start');
@@ -127,6 +138,12 @@ export class BrawlerScene extends Phaser.Scene {
 
   // Runs about 60 times a second. This is the "game loop".
   update(_time: number, delta: number) {
+    // Leaving Pause untouched ends the run, and the booth goes back Home.
+    if (this.paused && !this.over && !this.leaving && this.pauseIdle.tick(delta)) {
+      this.leaving = true;
+      this.scene.start('home');
+      return;
+    }
     if (!this.started || this.paused || this.over) return;
 
     // A long stall (such as switching browser tabs) must not skip the game ahead.
@@ -170,12 +187,15 @@ export class BrawlerScene extends Phaser.Scene {
     this.keys.parry.on('down', () => this.onButton('parry'));
     this.keys.pause.on('down', () => this.togglePause());
     keyboard.on('keydown', (event: KeyboardEvent) => {
+      this.pauseIdle.touch();
       if (!this.started && event.key !== 'Escape') this.beginRun();
     });
 
     // Right click is the parry, so the browser's menu must not pop up.
     this.input.mouse?.disableContextMenu();
+    this.input.on('pointermove', () => this.pauseIdle.touch());
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      this.pauseIdle.touch();
       this.onButton(pointer.rightButtonDown() ? 'parry' : 'strike');
     });
   }
@@ -186,7 +206,7 @@ export class BrawlerScene extends Phaser.Scene {
       return;
     }
     if (this.over) {
-      if (this.time.now >= this.canRestartAt) this.scene.restart();
+      if (this.time.now >= this.canRestartAt) this.goToResults();
       return;
     }
     if (this.paused) return;
@@ -203,7 +223,8 @@ export class BrawlerScene extends Phaser.Scene {
   private togglePause() {
     if (!this.started || this.over) return;
     this.paused = !this.paused;
-    if (this.paused) this.showOverlay('PAUSED', 'Press Esc to carry on');
+    this.pauseIdle.touch();
+    if (this.paused) this.showOverlay('PAUSED', 'Press Esc to carry on\nLeave it idle and the run ends');
     else this.hideOverlay();
   }
 
@@ -448,26 +469,48 @@ export class BrawlerScene extends Phaser.Scene {
 
   private updateWaves() {
     this.enemies = this.enemies.filter((enemy) => enemy.alive);
-    if (this.enemies.length > 0) return;
+    this.recycleStragglers();
 
-    if (!this.waveCleared) {
-      // Wave beaten: nudge the player onward. The next wave waits further right.
-      this.waveCleared = true;
-      this.nextWaveX = this.player.x + BRAWLER.waveAdvancePx;
-      this.goText.setVisible(true);
-    } else if (this.player.x >= this.nextWaveX) {
-      this.spawnWave();
+    // Nobody left to fight: nudge the player onward.
+    this.goText.setVisible(this.enemies.length === 0);
+
+    const rules: SpawnRules = {
+      advancePx: BRAWLER.spawnAdvancePx,
+      intervalMs: BRAWLER.spawnIntervalMs,
+      emptyDelayMs: BRAWLER.spawnEmptyDelayMs,
+      maxAlive: BRAWLER.maxAliveEnemies,
+    };
+    const state = {
+      playerX: this.player.x,
+      lastSpawnX: this.lastSpawnX,
+      nowMs: this.elapsedMs,
+      lastSpawnAtMs: this.lastSpawnAtMs,
+      aliveCount: this.enemies.length,
+    };
+    if (shouldSpawnWave(state, rules)) this.spawnWave();
+  }
+
+  // An enemy left behind the camera is moved back to just beyond the right
+  // edge, so running right can never leave the alive cap full of stragglers.
+  private recycleStragglers() {
+    const camera = this.cameras.main;
+    for (const enemy of this.enemies) {
+      if (!isBehindCamera(enemy.fighter.x, camera.scrollX, BRAWLER.offscreenMarginPx)) continue;
+      enemy.fighter.x = recycleX(camera.scrollX, BRAWLER.viewWidth, BRAWLER.spawnAheadPx);
+      enemy.fighter.y = Phaser.Math.Between(BRAWLER.floorMinY, BRAWLER.floorMaxY);
+      enemy.brain.reset();
     }
   }
 
   // Enemies arrive in groups of 2-3, just beyond the right edge of the screen.
   private spawnWave() {
-    this.waveCleared = false;
-    this.goText.setVisible(false);
+    this.lastSpawnX = this.player.x;
+    this.lastSpawnAtMs = this.elapsedMs;
 
     const difficulty = waveDifficulty(this.elapsedMs, BRAWLER.roundDurationMs);
     const pool = spawnPool(difficulty, this.playerDef.id);
-    const count = Phaser.Math.Between(BRAWLER.waveSize.min, BRAWLER.waveSize.max);
+    const wanted = Phaser.Math.Between(BRAWLER.waveSize.min, BRAWLER.waveSize.max);
+    const count = spawnCount(wanted, this.enemies.length, BRAWLER.maxAliveEnemies);
     const edgeX = this.cameras.main.scrollX + BRAWLER.viewWidth + BRAWLER.spawnAheadPx;
 
     for (let i = 0; i < count; i++) {
@@ -669,20 +712,15 @@ export class BrawlerScene extends Phaser.Scene {
     this.tweens.killTweensOf(this.message);
     this.message.setAlpha(0);
 
-    const result = this.getResult(survived);
-    const reaction = result.avgReactionMs === null ? '—' : `${result.avgReactionMs} ms`;
+    // A short banner, then the Results screen takes over.
+    this.showOverlay(survived ? "TIME'S UP!" : 'YOU GOT GRILLED!', `Skewer Score: ${this.skewerScore}`);
+    this.time.delayedCall(BOOTH.endRunPauseMs, () => this.goToResults());
+  }
 
-    // Placeholder summary. The real results screen arrives with the booth loop.
-    this.showOverlay(
-      survived ? "TIME'S UP!" : 'YOU GOT GRILLED!',
-      [
-        `Skewer Score: ${result.skewerScore}`,
-        `Average parry reaction: ${reaction}`,
-        `Max parry streak: ${result.maxParryStreak}`,
-        '',
-        'Click to play again',
-      ].join('\n'),
-    );
+  private goToResults() {
+    if (this.leaving) return;
+    this.leaving = true;
+    this.scene.start('results', this.getResult(this.player.health > 0));
   }
 
   getResult(survived: boolean): RunResult {

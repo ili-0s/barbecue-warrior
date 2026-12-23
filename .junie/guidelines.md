@@ -1,4 +1,4 @@
-﻿# Barbecue Warrior: Skewer Gauntlet — Junie Guidelines
+# Barbecue Warrior: Skewer Gauntlet — Junie Guidelines
 
 ## Project Snapshot
 - **Genre:** 2.5D side-scrolling street brawler (120-second booth gauntlet), `960x540` with `Phaser.Scale.FIT`.

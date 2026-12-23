@@ -121,6 +121,11 @@ export class EnemyBrain {
     return true;
   }
 
+  // The enemy was moved somewhere new (recycled): drop its token and start fresh.
+  reset() {
+    this.backToFlank();
+  }
+
   // Call when the enemy dies or is removed, to free its attack token.
   dispose() {
     this.tokens.release(this.id);
