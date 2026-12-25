@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { LeaderboardService } from '../services/LeaderboardService';
+import { buildArtTextures, queueArtOverrides } from '../art/textures';
 
 // Starts everything up, then sends the browser to the right first screen:
 //   ?mode=duel   the original duel
@@ -10,7 +11,12 @@ export class BootScene extends Phaser.Scene {
     super('boot');
   }
 
+  preload() {
+    queueArtOverrides(this);
+  }
+
   create() {
+    buildArtTextures(this);
     this.registry.set('leaderboard', new LeaderboardService());
 
     // Right click is the parry, so the browser's menu must never open on the canvas.

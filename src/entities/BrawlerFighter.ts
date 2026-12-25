@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
-import { BRAWLER } from '../config';
+import { BRAWLER, FEEL } from '../config';
+import { BODY_H, BODY_W, FACE_Y } from '../art/IngredientArt';
+import { proceduralBodyKey } from '../art/overrides';
 
 // A fighter is always in exactly ONE of these states (a "state machine").
 export type BrawlerState =
@@ -24,6 +26,8 @@ export interface FighterOptions {
   telegraphs?: boolean; // enemies flash red while winding up
   showHealthBar?: boolean;
   carriesSkewer?: boolean; // player only: the big trophy skewer on the shoulder
+  ingredientId?: string;
+  bodyTextureKey?: string;
 }
 
 // Sword angle for each state, in degrees. 0 points forward, negative points up.
@@ -45,11 +49,12 @@ const SPECIAL_GOLD = 0xffc93c;
 const SWORD_STEEL = 0xcfd3d8;
 const SWORD_GUARD = 0xb8862b;
 const SKEWER_WOOD = 0x9a6b3c;
+const FACE_INK = 0x29221e;
 
 // The shoulder skewer rests over the back, pointing up and behind. Chunks
 // slide on along its length. All of this is in the flipping `visual` container.
-const SHOULDER_X = -12;
-const SHOULDER_Y = -74;
+const SHOULDER_X = -18;
+const SHOULDER_Y = -78;
 const SHOULDER_ANGLE = -122;
 const SHOULDER_LENGTH = 130;
 const CHUNK_START = 24;
@@ -72,17 +77,24 @@ export class BrawlerFighter {
   private duration = 0;
   private clockMs = 0; // drives the flashing and pulsing
   private hitFlashMs = 0;
-  private readonly look: FighterLook;
   private readonly telegraphs: boolean;
   private readonly scene: Phaser.Scene;
+  private readonly ingredientId: string;
   private readonly sprite: Phaser.GameObjects.Container;
   private readonly visual: Phaser.GameObjects.Container; // the parts that flip with facing
+  private readonly pose: Phaser.GameObjects.Container;
   private readonly glow: Phaser.GameObjects.Arc;
   private readonly warningGlow: Phaser.GameObjects.Arc;
+  private readonly aura: Phaser.GameObjects.Ellipse;
   private readonly warningMark: Phaser.GameObjects.Text;
-  private readonly body: Phaser.GameObjects.Rectangle;
+  private readonly body: Phaser.GameObjects.Image;
+  private readonly eyes: Phaser.GameObjects.Arc[];
+  private readonly brows: Phaser.GameObjects.Rectangle[];
+  private readonly squint: Phaser.GameObjects.Rectangle;
+  private readonly stunStars: Phaser.GameObjects.Text[];
   private readonly sword: Phaser.GameObjects.Container; // front hand: strikes and parries
   private readonly blade: Phaser.GameObjects.Rectangle;
+  private readonly bladeGlow: Phaser.GameObjects.Rectangle;
   private readonly shoulderSkewer: Phaser.GameObjects.Container | null = null; // player only: holds the trophies
   private readonly healthBar: Phaser.GameObjects.Rectangle | null = null;
 
@@ -90,32 +102,49 @@ export class BrawlerFighter {
     this.scene = scene;
     this.x = x;
     this.y = y;
-    this.look = look;
     this.facing = options.facing ?? 1;
     this.health = options.health;
     this.maxHealth = options.health;
     this.telegraphs = options.telegraphs ?? false;
+    this.ingredientId = options.ingredientId ?? 'paneer';
 
-    // Plain shapes for now; the real ingredient art arrives in a later phase.
-    const shadow = scene.add.ellipse(0, 0, 84, 18, 0x000000, 0.35);
-    this.glow = scene.add.circle(0, -45, 68, SPECIAL_GOLD, 0.3).setVisible(false);
-    this.warningGlow = scene.add.circle(0, -45, 66, WARNING_RED, 0.4).setVisible(false);
+    const shadow = scene.add.ellipse(0, 0, 96, 20, 0x000000, 0.35);
+    this.glow = scene.add.circle(0, -54, 72, SPECIAL_GOLD, 0.28).setVisible(false);
+    this.warningGlow = scene.add.circle(0, -54, 68, WARNING_RED, 0.3).setVisible(false);
+    this.aura = scene.add
+      .ellipse(0, -55, 102, 110, 0xffffff, 0)
+      .setFillStyle(0xffffff, 0)
+      .setStrokeStyle(3, WARNING_RED, 0.9)
+      .setVisible(false);
     this.warningMark = scene.add
-      .text(0, -128, '!', { fontFamily: 'sans-serif', fontSize: '40px', fontStyle: 'bold', color: '#ff3b30' })
+      .text(0, -145, '!', { fontFamily: 'sans-serif', fontSize: '40px', fontStyle: 'bold', color: '#ff3b30' })
       .setOrigin(0.5)
       .setStroke('#ffffff', 5)
       .setVisible(false);
-    this.body = scene.add.rectangle(0, 0, 70, 90, look.colour).setOrigin(0.5, 1).setRounded(14);
-    const band = scene.add.rectangle(0, -26, 70, 12, look.accent);
-    const eye = scene.add.circle(16, -62, 6, 0x222222);
+    this.body = scene.add
+      .image(0, 0, options.bodyTextureKey ?? proceduralBodyKey(this.ingredientId))
+      .setOrigin(0.5, 1)
+      .setDisplaySize(BODY_W, BODY_H);
+    const faceY = FACE_Y[this.ingredientId] ?? FACE_Y.generic;
+    this.eyes = [
+      scene.add.circle(11, faceY, 3.5, FACE_INK),
+      scene.add.circle(23, faceY + 1, 3.5, FACE_INK),
+    ];
+    this.brows = [
+      scene.add.rectangle(10, faceY - 8, 12, 3, FACE_INK).setAngle(-18).setVisible(false),
+      scene.add.rectangle(23, faceY - 8, 12, 3, FACE_INK).setAngle(18).setVisible(false),
+    ];
+    this.squint = scene.add.rectangle(17, faceY, 18, 3, FACE_INK).setVisible(false);
+    const mouth = scene.add.ellipse(21, faceY + 12, 8, 4, FACE_INK);
 
     // Fencing sword: a hilt, a guard and a slim blade, held out front.
     const grip = scene.add.rectangle(-8, 0, 16, 7, 0x5a3a22).setOrigin(0, 0.5);
     const guard = scene.add.rectangle(8, 0, 6, 24, SWORD_GUARD);
+    this.bladeGlow = scene.add.rectangle(11, 0, 108, 12, SPECIAL_GOLD, 0.55).setOrigin(0, 0.5).setVisible(false);
     this.blade = scene.add.rectangle(11, 0, 104, 4, SWORD_STEEL).setOrigin(0, 0.5);
-    this.sword = scene.add.container(22, -42, [grip, this.blade, guard]);
+    this.sword = scene.add.container(22, -48, [grip, this.bladeGlow, this.blade, guard]);
 
-    const props: Phaser.GameObjects.GameObject[] = [this.glow, this.warningGlow];
+    const props: Phaser.GameObjects.GameObject[] = [this.glow, this.warningGlow, this.aura];
     if (options.carriesSkewer) {
       const rod = scene.add.rectangle(0, 0, SHOULDER_LENGTH, 5, SKEWER_WOOD).setOrigin(0, 0.5);
       const handle = scene.add.rectangle(0, 0, 18, 9, 0x5a3a22).setOrigin(0, 0.5);
@@ -124,12 +153,19 @@ export class BrawlerFighter {
       this.shoulderSkewer.setAngle(SHOULDER_ANGLE);
       props.push(this.shoulderSkewer); // behind the body, so it reads as carried on the back
     }
-    this.visual = scene.add.container(0, 0, [...props, this.body, band, eye, this.sword]);
+    this.pose = scene.add.container(0, 0, [this.body, ...this.eyes, ...this.brows, this.squint, mouth, this.sword]);
+    props.push(this.pose);
+    this.stunStars = [
+      scene.add.text(0, -112, '✦', { fontFamily: 'sans-serif', fontSize: '22px', color: '#ffe46b' }).setOrigin(0.5).setVisible(false),
+      scene.add.text(0, -112, '✦', { fontFamily: 'sans-serif', fontSize: '18px', color: '#fff3a0' }).setOrigin(0.5).setVisible(false),
+    ];
+    props.push(...this.stunStars);
+    this.visual = scene.add.container(0, 0, props);
 
     const parts: Phaser.GameObjects.GameObject[] = [shadow, this.visual, this.warningMark];
     if (options.showHealthBar) {
-      const back = scene.add.rectangle(0, -108, 54, 8, 0x000000, 0.6);
-      this.healthBar = scene.add.rectangle(-25, -108, 50, 4, 0x7ee081).setOrigin(0, 0.5);
+      const back = scene.add.rectangle(0, -128, 54, 8, 0x000000, 0.6);
+      this.healthBar = scene.add.rectangle(-25, -128, 50, 4, 0x7ee081).setOrigin(0, 0.5);
       parts.push(back, this.healthBar);
     }
 
@@ -179,16 +215,45 @@ export class BrawlerFighter {
   }
 
   // Threads a mini ingredient onto the shoulder skewer. Only the first few are
-  // drawn; skewerCount keeps the real total.
-  addToSkewer(colour: number) {
-    if (this.shoulderSkewer && this.skewerCount < BRAWLER.skewerVisualCap) {
+  // drawn; skewerCount keeps the real total. The new chunk pops on and the
+  // whole skewer gives a small bounce.
+  addToSkewer(textureKey: string) {
+    const skewer = this.shoulderSkewer;
+    if (skewer && this.skewerCount < BRAWLER.skewerVisualCap) {
       const chunk = this.scene.add
-        .rectangle(CHUNK_START + this.skewerCount * CHUNK_STEP, 0, 11, 16, colour)
-        .setRounded(4);
-      chunk.setStrokeStyle(1, 0x000000, 0.4);
-      this.shoulderSkewer.add(chunk);
+        .image(CHUNK_START + this.skewerCount * CHUNK_STEP, 0, textureKey)
+        .setDisplaySize(15, 17)
+        .setAngle((this.skewerCount % 3 - 1) * 9);
+      const fullX = chunk.scaleX;
+      const fullY = chunk.scaleY;
+      chunk.setScale(0);
+      skewer.add(chunk);
+      this.scene.tweens.add({
+        targets: chunk,
+        scaleX: fullX,
+        scaleY: fullY,
+        duration: FEEL.skewerPop.ms,
+        ease: 'Back.easeOut',
+        easeParams: [FEEL.skewerPop.overshoot],
+      });
+    }
+    if (skewer) {
+      this.scene.tweens.killTweensOf(skewer);
+      skewer.setAngle(SHOULDER_ANGLE);
+      this.scene.tweens.add({
+        targets: skewer,
+        angle: SHOULDER_ANGLE - FEEL.skewerPop.bounceDeg,
+        duration: FEEL.skewerPop.bounceMs,
+        yoyo: true,
+        ease: 'Sine.easeOut',
+      });
     }
     this.skewerCount += 1;
+  }
+
+  // Where floating text should appear: just above the head, in world space.
+  get headY(): number {
+    return this.y + FEEL.floatText.headY * this.sprite.scaleY;
   }
 
   // Tips over and fades out, then removes itself from the scene.
@@ -227,21 +292,36 @@ export class BrawlerFighter {
     this.sword.setPosition(22 + 40 * thrust, -42);
     this.sword.setAngle(SWORD_ANGLE[state]);
     this.blade.setFillStyle(this.specialCharged ? SPECIAL_GOLD : SWORD_STEEL);
+    this.bladeGlow.setVisible(this.specialCharged).setAlpha(0.35 + 0.2 * Math.sin(clockMs / 90));
+
+    const idle = state === 'ready';
+    const stunned = state === 'stunned';
+    this.pose.y = idle ? Math.sin(clockMs / 180) * 2 : 0;
+    this.pose.angle = state === 'windup' ? -7 : state === 'lunge' ? -4 : state === 'hurt' ? 8 : stunned ? Math.sin(clockMs / 55) * 7 : 0;
+    this.pose.scaleX = 1 + thrust * 0.1;
+    this.pose.scaleY = 1 - thrust * 0.08;
 
     // The telegraph: an enemy winding up flashes red. This is the cue to parry.
     // The red halo and the "!" keep it readable on ingredients that are red already.
     const warning = this.telegraphs && state === 'windup';
     const flashOn = warning && Math.floor(clockMs / 90) % 2 === 0;
-    if (this.hitFlashMs > 0) this.body.setFillStyle(0xffffff);
-    else this.body.setFillStyle(flashOn ? WARNING_RED : this.look.colour);
+    this.body.clearTint();
+    if (this.hitFlashMs > 0) this.body.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
+    else if (flashOn) this.body.setTint(WARNING_RED).setTintMode(Phaser.TintModes.FILL);
     this.warningGlow.setVisible(warning).setAlpha(flashOn ? 0.55 : 0.25);
     this.warningMark.setVisible(warning);
 
-    // Coloured outlines tell the player what is happening.
-    if (warning || (this.telegraphs && state === 'lunge')) this.body.setStrokeStyle(6, WARNING_RED);
-    else if (state === 'parry') this.body.setStrokeStyle(6, PARRY_BLUE);
-    else if (state === 'stunned') this.body.setStrokeStyle(6, STUN_YELLOW);
-    else this.body.setStrokeStyle();
+    const auraColour = warning || (this.telegraphs && state === 'lunge') ? WARNING_RED : state === 'parry' ? PARRY_BLUE : STUN_YELLOW;
+    const showAura = warning || (this.telegraphs && state === 'lunge') || state === 'parry' || stunned;
+    this.aura.setVisible(showAura).setStrokeStyle(3, auraColour, 0.9);
+    for (const eye of this.eyes) eye.setVisible(state !== 'hurt');
+    for (const brow of this.brows) brow.setVisible(warning || state === 'lunge');
+    this.squint.setVisible(state === 'hurt');
+    for (let i = 0; i < this.stunStars.length; i++) {
+      const star = this.stunStars[i];
+      const phase = clockMs / (i === 0 ? 150 : 190) + i * Math.PI;
+      star.setVisible(stunned).setPosition(Math.cos(phase) * 19, -120 + Math.sin(phase) * 6).setAngle(phase * 30);
+    }
 
     this.glow.setVisible(this.specialCharged);
     if (this.specialCharged) this.glow.setAlpha(0.3 + 0.2 * Math.sin(clockMs / 120));

@@ -13,17 +13,16 @@ export class IngredientPickup {
   private ageMs = 0;
   private readonly sprite: Phaser.GameObjects.Container;
   private readonly glow: Phaser.GameObjects.Arc;
-  private readonly chunk: Phaser.GameObjects.Rectangle;
+  private readonly chunk: Phaser.GameObjects.Image;
 
-  constructor(scene: Phaser.Scene, x: number, y: number, ingredient: IngredientDef) {
+  constructor(scene: Phaser.Scene, x: number, y: number, ingredient: IngredientDef, iconKey: string) {
     this.x = x;
     this.y = y;
     this.ingredient = ingredient;
 
-    const { colour, accent } = ingredient.look;
     const shadow = scene.add.ellipse(0, 0, 40, 10, 0x000000, 0.35);
     this.glow = scene.add.circle(0, -16, 26, 0xffe08a, 0.35);
-    this.chunk = scene.add.rectangle(0, -16, 24, 24, colour).setRounded(6).setStrokeStyle(3, accent);
+    this.chunk = scene.add.image(0, -16, iconKey).setDisplaySize(30, 30);
 
     // Depth works as it does for fighters: lower on the screen is in front.
     this.sprite = scene.add.container(x, y, [shadow, this.glow, this.chunk]).setDepth(y - 1);

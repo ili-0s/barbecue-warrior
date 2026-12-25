@@ -145,3 +145,58 @@ export const BRAWLER = {
   healAmount: 1, // ...gives this much health back
   skewerVisualCap: 10, // most ingredients drawn on the shoulder skewer; the HUD has the real count
 };
+
+// Game feel: hit-stop, camera shake, floating text and sound.
+export const FEEL = {
+  hitStopMs: { parry: 95, kill: 75, hit: 35, hurt: 60 }, // the action freezes this long
+  shake: {
+    parry: { ms: 110, intensity: 0.004 },
+    kill: { ms: 100, intensity: 0.0035 },
+    hurt: { ms: 160, intensity: 0.007 },
+    special: { ms: 150, intensity: 0.006 },
+  },
+  skewerPop: { ms: 260, overshoot: 1.9, bounceDeg: 7, bounceMs: 150 }, // new chunk pops on, skewer bobs
+  floatText: {
+    poolSize: 10,
+    lifeMs: 950,
+    risePx: 58,
+    popMs: 150,
+    fadeMs: 320,
+    fontSize: 26,
+    headY: -150, // above the fighter's feet
+    stackGapPx: 28, // a second label at the same spot sits this much higher
+  },
+  sound: { master: 0.5 },
+};
+
+export const ART = {
+  parallax: { sky: 0, buildings: 0.14, stalls: 0.48, floor: 1 },
+  stringLights: { swayAmplitude: 5, swayPeriodMs: 2100 },
+  embers: {
+    poolSize: 22,
+    spawnEveryMs: 170,
+    lifetimeMs: 1350,
+    lifetimeVariance: 0.28,
+    speedY: -42,
+    speedVariance: 0.28,
+    driftX: 24,
+    spinSpeed: 0.8,
+    minScale: 0.6,
+    maxScale: 1.15,
+    alpha: 0.9,
+  },
+  smoke: {
+    poolSize: 10,
+    spawnEveryMs: 420,
+    lifetimeMs: 2600,
+    lifetimeVariance: 0.28,
+    speedY: -22,
+    speedVariance: 0.28,
+    driftX: 8,
+    spinSpeed: 0.8,
+    minScale: 0.7,
+    maxScale: 1.3,
+    scaleGrowth: 0.8,
+    alpha: 0.45,
+  },
+};

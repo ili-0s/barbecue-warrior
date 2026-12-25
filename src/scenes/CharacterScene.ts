@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import { ROSTER } from '../data/roster';
+import { BODY_H, BODY_W } from '../art/IngredientArt';
+import { bodyTexture } from '../art/textures';
 import { FONT, GOLD, SCREEN, addTitle, drawBackdrop, watchIdle } from './ui';
 
 const COLUMNS = 5;
@@ -25,9 +27,11 @@ export class CharacterScene extends Phaser.Scene {
       const { x, y } = this.cardCentre(index);
       this.add.rectangle(x, y, CARD.width, CARD.height, 0x2b2038).setStrokeStyle(2, 0x4a3b60);
       this.add.ellipse(x, y + 44, 70, 14, 0x000000, 0.35);
-      const { colour, accent, scale } = def.look;
-      const body = this.add.rectangle(x, y + 44, 56 * scale, 74 * scale, colour).setOrigin(0.5, 1).setRounded(12);
-      body.setStrokeStyle(3, accent);
+      const { scale } = def.look;
+      this.add
+        .image(x, y + 44, bodyTexture(this, def.id))
+        .setOrigin(0.5, 1)
+        .setDisplaySize((BODY_W / BODY_H) * 74 * scale, 74 * scale);
       this.add.text(x, y + 56, def.name, { ...FONT, fontSize: '17px', fontStyle: 'bold' }).setOrigin(0.5, 0);
     });
 

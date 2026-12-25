@@ -1,27 +1,25 @@
 import Phaser from 'phaser';
-import { BOOTH, BRAWLER } from '../config';
+import { BOOTH, BRAWLER, FEEL } from '../config';
 import { AttackTokenManager } from '../combat/AttackTokenManager';
 import { EnemyBrain, type BrainPhase, type BrainWorld } from '../combat/EnemyBrain';
+import { HitStop, parryLabel, pickupLabel } from '../combat/feel';
 import { computeAvgReactionMs, formatTimer, healForPickup, inBrawlerReach, waveDifficulty } from '../combat/rules';
 import { isBehindCamera, recycleX, shouldSpawnWave, spawnCount, type SpawnRules } from '../combat/waves';
 import { getIngredient, spawnPool, type IngredientDef } from '../data/roster';
 import { BrawlerFighter, type BrawlerState } from '../entities/BrawlerFighter';
+import { FloatingTextPool } from '../entities/FloatingText';
 import { IngredientPickup } from '../entities/IngredientPickup';
+import type { SoundFX } from '../audio/SoundFX';
+import { getSfx } from './ui';
 import { IdleTimer } from '../services/idle';
+import { NightStreet } from '../art/NightStreet';
+import { bodyTexture, iconTexture } from '../art/textures';
 
 interface Enemy {
   def: IngredientDef;
   fighter: BrawlerFighter;
   brain: EnemyBrain;
   alive: boolean;
-}
-
-// A background strip that repeats forever. It is drawn a little wider than
-// the screen and slid back by one period whenever it has scrolled that far.
-interface LoopLayer {
-  graphics: Phaser.GameObjects.Graphics;
-  period: number;
-  parallax: number; // 0 = fixed to the screen, 1 = moves with the floor
 }
 
 // What a finished run hands to the results screen.
@@ -36,7 +34,7 @@ export interface RunResult {
 type KeyName =
   | 'up' | 'down' | 'left' | 'right'
   | 'arrowUp' | 'arrowDown' | 'arrowLeft' | 'arrowRight'
-  | 'strike' | 'strikeAlt' | 'parry' | 'pause';
+  | 'strike' | 'strikeAlt' | 'parry' | 'pause' | 'mute';
 
 // How each AI phase looks on screen.
 const PHASE_TO_STATE: Record<BrainPhase, BrawlerState> = {
@@ -49,7 +47,9 @@ const PHASE_TO_STATE: Record<BrainPhase, BrawlerState> = {
   hurt: 'hurt',
 };
 
+const FLOAT_DEPTH = 4500; // floating text sits above every fighter but under the HUD
 const HUD_DEPTH = 5000;
+const REACTION_CLAMP_MS = 250; // longest gap trusted between a frame start and a key press
 const OVERLAY_DEPTH = 6000;
 const FONT = { fontFamily: 'sans-serif', color: '#ffffff', align: 'center' };
 
@@ -80,13 +80,17 @@ export class BrawlerScene extends Phaser.Scene {
   private canRestartAt = 0;
   private leaving = false; // the run is over and we are already heading to Results or Home
   private pauseIdle = new IdleTimer(BOOTH.idleResetMs);
-  private layers: LoopLayer[] = [];
+  private street!: NightStreet;
+  private hitStop = new HitStop();
+  private floaters!: FloatingTextPool;
+  private sfx!: SoundFX;
   private keys!: Record<KeyName, Phaser.Input.Keyboard.Key>;
 
   private heartsText!: Phaser.GameObjects.Text;
   private specialText!: Phaser.GameObjects.Text;
   private timerText!: Phaser.GameObjects.Text;
   private scoreText!: Phaser.GameObjects.Text;
+  private muteText!: Phaser.GameObjects.Text;
   private goText!: Phaser.GameObjects.Text;
   private message!: Phaser.GameObjects.Text;
   private overlayShade!: Phaser.GameObjects.Rectangle;
@@ -101,7 +105,6 @@ export class BrawlerScene extends Phaser.Scene {
     this.playerDef = getIngredient(data?.ingredientId ?? 'paneer');
     this.enemies = [];
     this.pickups = [];
-    this.layers = [];
     this.started = false;
     this.paused = false;
     this.over = false;
@@ -116,16 +119,21 @@ export class BrawlerScene extends Phaser.Scene {
     this.lastSpawnAtMs = 0;
     this.leaving = false;
     this.pauseIdle = new IdleTimer(BOOTH.idleResetMs);
+    this.hitStop = new HitStop();
   }
 
   create() {
-    this.buildBackground();
+    this.street = new NightStreet(this);
+    this.floaters = new FloatingTextPool(this, FLOAT_DEPTH);
+    this.sfx = getSfx(this);
 
     this.tokens = new AttackTokenManager(BRAWLER.maxAttackers, BRAWLER.attackGapMs);
     const startY = (BRAWLER.floorMinY + BRAWLER.floorMaxY) / 2;
     this.player = new BrawlerFighter(this, 220, startY, this.playerDef.look, {
       health: BRAWLER.playerHealth,
       carriesSkewer: true,
+      ingredientId: this.playerDef.id,
+      bodyTextureKey: bodyTexture(this, this.playerDef.id),
     });
 
     this.buildHud();
@@ -144,10 +152,20 @@ export class BrawlerScene extends Phaser.Scene {
       this.scene.start('home');
       return;
     }
-    if (!this.started || this.paused || this.over) return;
+    if (!this.started || this.paused || this.over) {
+      const idleFrame = Math.min(delta, 50);
+      this.street.update(this.cameras.main.scrollX, idleFrame);
+      this.floaters.update(idleFrame);
+      return;
+    }
 
     // A long stall (such as switching browser tabs) must not skip the game ahead.
-    const dt = Math.min(delta, 50);
+    const frame = Math.min(delta, 50);
+    this.floaters.update(frame);
+
+    // Hit-stop: the action freezes for a few frames when something lands.
+    const dt = this.hitStop.advance(frame);
+    if (dt <= 0) return;
     this.elapsedMs += dt;
     this.frameStartedAt = performance.now();
 
@@ -157,6 +175,7 @@ export class BrawlerScene extends Phaser.Scene {
     this.updatePickups(dt);
     this.updateWaves();
     this.updateCamera(dt);
+    this.street.update(this.cameras.main.scrollX, dt);
     this.updateHud();
 
     if (!this.over && this.elapsedMs >= BRAWLER.roundDurationMs) this.finishRun(true);
@@ -179,6 +198,7 @@ export class BrawlerScene extends Phaser.Scene {
       strikeAlt: 'SPACE',
       parry: 'K',
       pause: 'ESC',
+      mute: 'M',
     }) as typeof this.keys;
 
     // Act on the key press itself, so that a very quick tap still counts.
@@ -186,9 +206,15 @@ export class BrawlerScene extends Phaser.Scene {
     this.keys.strikeAlt.on('down', () => this.onButton('strike'));
     this.keys.parry.on('down', () => this.onButton('parry'));
     this.keys.pause.on('down', () => this.togglePause());
+    this.keys.mute.on('down', () => {
+      this.sfx.unlock();
+      this.sfx.toggleMute();
+      this.updateMuteText();
+    });
     keyboard.on('keydown', (event: KeyboardEvent) => {
       this.pauseIdle.touch();
-      if (!this.started && event.key !== 'Escape') this.beginRun();
+      this.sfx.unlock();
+      if (!this.started && event.key !== 'Escape' && event.key.toLowerCase() !== 'm') this.beginRun();
     });
 
     // Right click is the parry, so the browser's menu must not pop up.
@@ -196,6 +222,7 @@ export class BrawlerScene extends Phaser.Scene {
     this.input.on('pointermove', () => this.pauseIdle.touch());
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       this.pauseIdle.touch();
+      this.sfx.unlock();
       this.onButton(pointer.rightButtonDown() ? 'parry' : 'strike');
     });
   }
@@ -267,10 +294,13 @@ export class BrawlerScene extends Phaser.Scene {
       this.charge = 0;
       player.specialCharged = false;
       player.setState('lunge', BRAWLER.specialLungeMs);
+      this.sfx.special();
+      this.shake(FEEL.shake.special);
       this.resolveSpecial();
     } else {
       this.faceTarget(BRAWLER.reach, BRAWLER.laneTolerance);
       player.setState('windup', BRAWLER.strikeWindupMs);
+      this.sfx.strike();
     }
   }
 
@@ -348,6 +378,9 @@ export class BrawlerScene extends Phaser.Scene {
     this.charge = 0;
     player.specialCharged = false;
     this.say('Ouch!');
+    this.sfx.hurt();
+    this.hitStop.trigger(FEEL.hitStopMs.hurt);
+    this.shake(FEEL.shake.hurt);
 
     if (player.health <= 0) this.finishRun(false);
   }
@@ -418,19 +451,28 @@ export class BrawlerScene extends Phaser.Scene {
     this.charge = Math.min(this.charge + 1, BRAWLER.parriesForSpecial);
     player.specialCharged = this.charge >= BRAWLER.parriesForSpecial;
 
-    const parryText = `PARRY! ${Math.round(reactionMs)}ms`;
-    this.say(player.specialCharged && !wasCharged ? `${parryText}\nSPECIAL READY!` : parryText);
+    // Feedback: a freeze frame, a little shake, a clang and the reaction time over the player.
+    this.hitStop.trigger(FEEL.hitStopMs.parry);
+    this.shake(FEEL.shake.parry);
+    this.sfx.parry();
+    this.floaters.show(player.x, player.headY, parryLabel(reactionMs), '#7fd4ff');
+    if (player.specialCharged && !wasCharged) {
+      this.sfx.specialReady();
+      this.floaters.show(player.x, player.headY, 'SPECIAL READY!', '#ffc93c');
+    }
   }
 
   private damageEnemy(enemy: Enemy, amount: number) {
     const { fighter, brain } = enemy;
     fighter.health -= amount;
     fighter.flashHit();
+    this.sfx.hit();
 
     if (fighter.health <= 0) {
       this.killEnemy(enemy);
-    } else if (brain.hurt(BRAWLER.enemyHurtMs)) {
-      fighter.x += this.player.facing * BRAWLER.hitKnockback;
+    } else {
+      this.hitStop.trigger(FEEL.hitStopMs.hit);
+      if (brain.hurt(BRAWLER.enemyHurtMs)) fighter.x += this.player.facing * BRAWLER.hitKnockback;
     }
   }
 
@@ -438,8 +480,10 @@ export class BrawlerScene extends Phaser.Scene {
   private killEnemy(enemy: Enemy) {
     enemy.alive = false;
     enemy.brain.dispose();
-    this.pickups.push(new IngredientPickup(this, enemy.fighter.x, enemy.fighter.y, enemy.def));
+    this.pickups.push(new IngredientPickup(this, enemy.fighter.x, enemy.fighter.y, enemy.def, iconTexture(this, enemy.def.id)));
     enemy.fighter.playDeath(BRAWLER.enemyDeathMs);
+    this.hitStop.trigger(FEEL.hitStopMs.kill);
+    this.shake(FEEL.shake.kill);
   }
 
   // Enemies that are free to walk shuffle apart instead of standing in one pile.
@@ -522,6 +566,8 @@ export class BrawlerScene extends Phaser.Scene {
         facing: -1,
         telegraphs: true,
         showHealthBar: true,
+        ingredientId: def.id,
+        bodyTextureKey: bodyTexture(this, def.id),
       });
       const brain = new EnemyBrain(this.nextEnemyId++, fighter, def.stats, this.tokens);
       this.enemies.push({ def, fighter, brain, alive: true });
@@ -544,7 +590,9 @@ export class BrawlerScene extends Phaser.Scene {
   private collect(pickup: IngredientPickup) {
     const player = this.player;
     this.skewerScore += 1;
-    player.addToSkewer(pickup.ingredient.look.colour);
+    player.addToSkewer(iconTexture(this, pickup.ingredient.id));
+    this.sfx.pickup();
+    this.floaters.show(player.x, player.headY, pickupLabel(pickup.ingredient.name), '#ffe08a');
 
     const heal = healForPickup(this.skewerScore, BRAWLER.healEveryPickups, BRAWLER.healAmount);
     player.health = Math.min(player.maxHealth, player.health + heal);
@@ -559,69 +607,6 @@ export class BrawlerScene extends Phaser.Scene {
     const goal = Math.max(camera.scrollX, this.player.x - BRAWLER.cameraAnchorX);
     const ease = 1 - Math.exp((-BRAWLER.cameraFollowRate * dt) / 1000);
     camera.scrollX += (goal - camera.scrollX) * ease;
-
-    for (const layer of this.layers) {
-      layer.graphics.x = -((camera.scrollX * layer.parallax) % layer.period);
-    }
-  }
-
-  // Placeholder street made of flat shapes. Each layer is a short pattern
-  // that repeats, so the street never ends however far the player walks.
-  private buildBackground() {
-    const { viewWidth, viewHeight, floorMinY } = BRAWLER;
-    const floorTop = floorMinY - 22;
-
-    this.add.rectangle(0, 0, viewWidth, viewHeight, 0x15101f).setOrigin(0).setScrollFactor(0).setDepth(-1000);
-
-    // Distant buildings
-    this.addLoopLayer(480, 0.15, -900, (g, x) => {
-      g.fillStyle(0x241b36);
-      g.fillRect(x + 10, 150, 110, floorTop - 150);
-      g.fillRect(x + 140, 105, 90, floorTop - 105);
-      g.fillRect(x + 250, 170, 130, floorTop - 170);
-      g.fillRect(x + 400, 130, 70, floorTop - 130);
-      g.fillStyle(0xe8b04a, 0.7);
-      g.fillRect(x + 30, 175, 10, 14);
-      g.fillRect(x + 160, 135, 10, 14);
-      g.fillRect(x + 195, 190, 10, 14);
-      g.fillRect(x + 300, 200, 10, 14);
-      g.fillRect(x + 420, 160, 10, 14);
-    });
-
-    // Street stalls
-    this.addLoopLayer(640, 0.5, -800, (g, x) => {
-      g.fillStyle(0x4a2c2a);
-      g.fillRect(x + 60, 215, 240, floorTop - 215);
-      g.fillStyle(0xb5382a);
-      g.fillRect(x + 40, 195, 280, 28);
-      g.fillStyle(0x3d2b3a);
-      g.fillRect(x + 390, 230, 200, floorTop - 230);
-      g.fillStyle(0xd98b2b);
-      g.fillRect(x + 372, 212, 236, 26);
-      g.fillStyle(0xff8a3c, 0.8);
-      g.fillCircle(x + 345, floorTop - 14, 14); // tandoor glow
-    });
-
-    // The floor, with paving seams that show how fast you are moving
-    this.add.rectangle(0, floorTop, viewWidth, viewHeight - floorTop, 0x3a2a22).setOrigin(0).setScrollFactor(0).setDepth(-710);
-    this.addLoopLayer(160, 1, -700, (g, x) => {
-      g.fillStyle(0x5a4234);
-      g.fillRect(x, floorTop, 160, 4);
-      g.lineStyle(2, 0x2c1f19);
-      g.lineBetween(x + 40, floorTop + 4, x - 30, viewHeight);
-    });
-  }
-
-  private addLoopLayer(
-    period: number,
-    parallax: number,
-    depth: number,
-    drawTile: (graphics: Phaser.GameObjects.Graphics, x: number) => void,
-  ) {
-    const graphics = this.add.graphics().setScrollFactor(0).setDepth(depth);
-    const tiles = Math.ceil(BRAWLER.viewWidth / period) + 2;
-    for (let i = 0; i < tiles; i++) drawTile(graphics, i * period);
-    this.layers.push({ graphics, period, parallax });
   }
 
   // ------------------------------------------------------------------ HUD
@@ -636,6 +621,9 @@ export class BrawlerScene extends Phaser.Scene {
     this.timerText.setOrigin(0.5, 0);
     this.scoreText = hud(this.add.text(viewWidth - 20, 14, '', { ...FONT, fontSize: '28px', fontStyle: 'bold' }));
     this.scoreText.setOrigin(1, 0);
+    this.muteText = hud(this.add.text(viewWidth - 20, 50, '', { ...FONT, fontSize: '14px' }));
+    this.muteText.setOrigin(1, 0).setAlpha(0.8);
+    this.updateMuteText();
     this.message = hud(this.add.text(viewWidth / 2, 130, '', { ...FONT, fontSize: '38px', fontStyle: 'bold' }));
     this.message.setOrigin(0.5);
 
@@ -643,7 +631,7 @@ export class BrawlerScene extends Phaser.Scene {
       this.add.text(
         viewWidth / 2,
         viewHeight - 14,
-        'WASD / ARROWS: move      LEFT CLICK / J / SPACE: strike      RIGHT CLICK / K: parry the red flash      ESC: pause',
+        'WASD / ARROWS: move      LEFT CLICK / J / SPACE: strike      RIGHT CLICK / K: parry the red flash      ESC: pause      M: sound',
         { ...FONT, fontSize: '14px' },
       ),
     )
@@ -682,6 +670,14 @@ export class BrawlerScene extends Phaser.Scene {
     } else {
       this.specialText.setText(`Parries: ${this.charge}/${BRAWLER.parriesForSpecial}`).setColor('#ffffff');
     }
+  }
+
+  private updateMuteText() {
+    this.muteText.setText(this.sfx.muted ? 'SOUND OFF (M)' : 'SOUND ON (M)');
+  }
+
+  private shake(preset: { ms: number; intensity: number }) {
+    this.cameras.main.shake(preset.ms, preset.intensity, true);
   }
 
   private say(text: string) {
@@ -736,7 +732,9 @@ export class BrawlerScene extends Phaser.Scene {
   // Game time right now. Key presses arrive between frames, so the time since
   // the frame began is added on: reaction times are not rounded to whole frames.
   private preciseNowMs(): number {
-    const sinceFrame = Phaser.Math.Clamp(performance.now() - this.frameStartedAt, 0, 50);
+    // frameStartedAt only moves on frames where the game advanced, so a parry
+    // pressed during a hit-stop still counts the time spent frozen.
+    const sinceFrame = Phaser.Math.Clamp(performance.now() - this.frameStartedAt, 0, REACTION_CLAMP_MS);
     return this.elapsedMs + sinceFrame;
   }
 }
