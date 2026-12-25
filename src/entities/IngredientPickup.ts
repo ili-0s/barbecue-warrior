@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { BRAWLER } from '../config';
+import { BRAWLER, WORLD_SCALE } from '../config';
+import { fitIcon } from '../art/textures';
 import { pickupPhase } from '../combat/rules';
 import type { IngredientDef } from '../data/roster';
 
@@ -22,10 +23,10 @@ export class IngredientPickup {
 
     const shadow = scene.add.ellipse(0, 0, 40, 10, 0x000000, 0.35);
     this.glow = scene.add.circle(0, -16, 26, 0xffe08a, 0.35);
-    this.chunk = scene.add.image(0, -16, iconKey).setDisplaySize(30, 30);
+    this.chunk = fitIcon(scene.add.image(0, -16, iconKey), 30);
 
     // Depth works as it does for fighters: lower on the screen is in front.
-    this.sprite = scene.add.container(x, y, [shadow, this.glow, this.chunk]).setDepth(y - 1);
+    this.sprite = scene.add.container(x, y, [shadow, this.glow, this.chunk]).setDepth(y - 1).setScale(WORLD_SCALE);
   }
 
   // Call once per frame. Returns false once the pickup has vanished.

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="path" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c9a477"/><stop offset=".25" stop-color="#b68c64"/><stop offset="1" stop-color="#8d674e"/></linearGradient>
+    <pattern id="cobbles" width="160" height="100" patternUnits="userSpaceOnUse">
+      <path d="M0 4h78q9 0 9 10v27q0 10-9 10H0m87-47h73m-160 50h62q9 0 9 10v27q0 9-9 9H0m71-46h80q9 0 9 10v27q0 9-9 9H71" fill="none" stroke="#70543f" stroke-width="5" opacity=".55"/>
+      <path d="M22 18h42m52 5h31M14 75h44m51 3h37" stroke="#ead1a2" stroke-width="4" stroke-linecap="round" opacity=".38"/>
+    </pattern>
+  </defs>
+  <path d="M0 650Q240 635 480 650T960 650T1440 650T1920 650V1080H0Z" fill="url(#path)"/>
+  <path d="M0 650Q240 635 480 650T960 650T1440 650T1920 650" fill="none" stroke="#f1d29a" stroke-width="18"/>
+  <path d="M0 650Q240 635 480 650T960 650T1440 650T1920 650V1080H0Z" fill="url(#cobbles)" opacity=".68"/>
+  <path d="M0 832Q240 822 480 832T960 832T1440 832T1920 832" fill="none" stroke="#73533d" stroke-width="7" opacity=".5"/>
+  <g fill="#59794b"><path d="m64 749 9-20 9 20-9-5Zm152 75 7-16 7 16-7-4Zm362-114 8-18 8 18-8-4Zm645 130 8-18 8 18-8-4Zm531-76 9-21 9 21-9-5Z"/></g>
+</svg>

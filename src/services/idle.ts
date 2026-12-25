@@ -1,4 +1,6 @@
-// Booth idle tracking and arcade initials entry. Plain TypeScript, no Phaser.
+// Booth idle tracking and player-name entry. Plain TypeScript, no Phaser.
+
+import { PLAYER_NAME_MAX } from '../combat/rules';
 
 // Counts time since the last touch. When it passes the limit the booth
 // resets to the home screen.
@@ -28,12 +30,12 @@ export class IdleTimer {
   }
 }
 
-export const INITIALS_LENGTH = 3;
-
-// Applies one key press to the initials being typed. Letters are added in
-// capitals up to 3, Backspace removes the last one. Anything else is ignored.
-export function applyInitialsKey(current: string, key: string): string {
+// Applies one key press to the name being typed. Letters, numbers, spaces,
+// underscores and hyphens are added as typed (up to 20), Backspace removes the
+// last one. A name cannot start with a space. Anything else is ignored.
+export function applyNameKey(current: string, key: string): string {
   if (key === 'Backspace') return current.slice(0, -1);
-  if (/^[a-zA-Z]$/.test(key) && current.length < INITIALS_LENGTH) return current + key.toUpperCase();
-  return current;
+  if (!/^[A-Za-z0-9 _-]$/.test(key) || current.length >= PLAYER_NAME_MAX) return current;
+  if (key === ' ' && current.length === 0) return current;
+  return current + key;
 }

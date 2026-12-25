@@ -40,3 +40,47 @@
 - Music was left out: it is the first item in the plan's cut order.
 
 **Still to do by hand:** listen to the sounds and tune the volumes and freeze lengths in `FEEL`.
+
+## UI overhaul, Pass 1: HD 16:9, player names, clean UI (Junie, Claude Sonnet 5.5)
+
+**Prompt:** do Pass 1 of `ui-enhancement-steps.md`: crisp 1920x1080, 1-20 character player names, a clean shared UI system.
+
+**Produced:**
+- Canvas is now 1920x1080 (`CANVAS` in `src/config.ts`) with `Phaser.Scale.FIT` + `CENTER_BOTH`, `pixelArt: false`, `antialias: true`, `roundPixels: false`. Text uses `resolution = min(devicePixelRatio, 2)` and a clean sans stack (`src/scenes/ui.ts`).
+- Gameplay parity: every distance and speed in `BRAWLER` and `roster.ts` was doubled (the old layout was 960x540), and fighters, pickups and procedural art are drawn at `WORLD_SCALE = 2` and baked at 2x. Timings are unchanged. `DuelScene` is untouched apart from a 2x camera zoom and sharper text, so `?mode=duel` still works.
+- `isValidPlayerName` / `cleanPlayerName` (`src/combat/rules.ts`) replace `isValidInitials`: 1-20 of letters, numbers, space, `_`, `-`, trimmed, casing kept. `applyNameKey` (`src/services/idle.ts`) handles typing. Leaderboard entries now store `name`; old `initials` saves are still read.
+- New UI kit in `ui.ts` (panels, pill buttons with hover/focus, backdrop). Rebuilt Home, Character (2x5 grid + live preview with sword and stacked skewer), the gameplay HUD (vector hearts, timer, skewer badge, 3-pip special meter, GO arrow, pause panel), Results (name entry with cursor, `n / 20` counter, empty-name hint) and Leaderboard (wide Name column, icon column).
+- Tests: 97 pass (name validation, name typing, legacy saves, rescaled EnemyBrain test).
+
+**Not done yet:** Pass 2 (SVG art) and Pass 3 (mountain-river background and animated Home).
+
+## UI overhaul, Pass 2: SVG characters, props and icons (Junie)
+
+**Prompt:** implement Pass 2 of `ui-enhancement-steps.md`.
+
+**Produced:**
+- Added ten individual ingredient SVG characters with a shared outline, gradients, gloss, rosy cheeks and tagged eyes, plus sword/skewer props and six UI icons under `public/assets/`.
+- Extended the Vite virtual art manifest and Phaser 4 loader to rasterize available SVGs at the appropriate scale. Art selection now prefers PNG overrides, then bundled SVGs, then the existing procedural art.
+- Replaced fighter, picker, pickup, skewer, leaderboard and sound/HUD icon rendering with aspect-preserving SVG-aware helpers; baked faces support the existing windup and hurt expressions, and all props remain inside the facing flip.
+- Added tests for SVG asset dimensions, tag balance, face-coordinate agreement, asset inventories, override precedence and SVG name validation.
+
+## UI overhaul, Pass 3: daylight valley and living Home (Junie)
+
+**Prompt:** implement Pass 3 of `ui-enhancement-steps.md`.
+
+**Produced:**
+- Added four tileable mountain-valley SVG layers plus pooled bird/cloud art and a tandoor stall scene under `public/assets/backgrounds/`.
+- Added `Valley` for parallax layers, clouds, birds, river shimmer, the recurring stall, swaying flags/lanterns and pooled smoke/embers; `BrawlerScene` now uses it instead of `NightStreet`.
+- Rebuilt Home around the shared daylight valley with a bobbing Paneer mascot, skewer stack, readable text panels and a sound icon that updates for both click and `M`.
+- Added Phaser-free valley layout tests and extended SVG inventory/override tests. Updated all valley animation and placement tuning in `src/config.ts`.
+
+**Not changed:** `DuelScene` remains untouched. The old night-layer PNG override names are no longer recognized.
+
+## UI overhaul, Pass 4: shared valley on booth screens (Junie)
+
+**Prompt:** implement Pass 4 of `ui-enhancement-steps.md`.
+
+**Produced:**
+- Added `home`, `menu` and `path` stall placement modes; the menu valley hides the tandoor and does not create or spawn its smoke and ember pools.
+- Replaced the Character, Results and Leaderboard dusk backdrops with the animated valley and a configurable warm veil. The update listener is removed on scene shutdown, including for the read-only `?view=board` screen.
+- Added valley placement coverage and documented the shared booth backdrop.

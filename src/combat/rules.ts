@@ -37,9 +37,17 @@ export function scaleWindupMs(baseMs: number, difficulty: number, speedup: numbe
   return Math.max(minMs, Math.round(baseMs * (1 - speedup * clamped)));
 }
 
-// Arcade-style initials: exactly three capital letters.
-export function isValidInitials(text: string): boolean {
-  return /^[A-Z]{3}$/.test(text);
+export const PLAYER_NAME_MAX = 20;
+
+// A player name is 1 to 20 letters, numbers, spaces, underscores or hyphens.
+// Spaces around it do not count, and the player's own capitals are kept.
+export function isValidPlayerName(name: string): boolean {
+  return /^[A-Za-z0-9 _-]{1,20}$/.test(name.trim());
+}
+
+// The name as it is saved: trimmed, with nothing else changed.
+export function cleanPlayerName(name: string): string {
+  return name.trim();
 }
 
 // 120000 -> "2:00", 61000 -> "1:01", 0 -> "0:00". Rounds up, so the clock

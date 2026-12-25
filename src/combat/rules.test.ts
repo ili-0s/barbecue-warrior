@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  PLAYER_NAME_MAX,
+  cleanPlayerName,
   computeAvgReactionMs,
   formatTimer,
   healForPickup,
   inBrawlerReach,
-  isValidInitials,
+  isValidPlayerName,
   pickupPhase,
   scaleWindupMs,
   waveDifficulty,
@@ -93,15 +95,35 @@ describe('scaleWindupMs', () => {
   });
 });
 
-describe('isValidInitials', () => {
-  it('accepts exactly three capital letters', () => {
-    expect(isValidInitials('ABC')).toBe(true);
-    expect(isValidInitials('ZZZ')).toBe(true);
+describe('isValidPlayerName', () => {
+  it('accepts 1 to 20 letters, numbers, spaces, underscores and hyphens', () => {
+    for (const good of ['A', 'ABC', 'Mr Skewer', 'tikka-fan_99', 'ABCDEFGHIJKLMNOPQRST', 'Sam 7']) {
+      expect(isValidPlayerName(good)).toBe(true);
+    }
   });
 
-  it('rejects anything else', () => {
-    for (const bad of ['', 'AB', 'ABCD', 'abc', 'A1C', 'A C', ' AB', 'ÀBC']) {
-      expect(isValidInitials(bad)).toBe(false);
+  it('ignores spaces around the name', () => {
+    expect(isValidPlayerName('  Sam  ')).toBe(true);
+    expect(cleanPlayerName('  Sam  ')).toBe('Sam');
+  });
+
+  it('keeps the casing the player typed', () => {
+    expect(cleanPlayerName('mIxEd Case')).toBe('mIxEd Case');
+  });
+
+  it('rejects empty and whitespace-only names', () => {
+    expect(isValidPlayerName('')).toBe(false);
+    expect(isValidPlayerName('    ')).toBe(false);
+  });
+
+  it('rejects names longer than 20 characters', () => {
+    expect(isValidPlayerName('ABCDEFGHIJKLMNOPQRSTU')).toBe(false);
+    expect(isValidPlayerName('a'.repeat(PLAYER_NAME_MAX + 1))).toBe(false);
+  });
+
+  it('rejects other symbols', () => {
+    for (const bad of ['no!', 'a.b', 'a@b', 'a/b', 'caf' + String.fromCharCode(233)]) {
+      expect(isValidPlayerName(bad)).toBe(false);
     }
   });
 });

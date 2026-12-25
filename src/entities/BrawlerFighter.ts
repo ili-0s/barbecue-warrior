@@ -1,7 +1,10 @@
 import Phaser from 'phaser';
-import { BRAWLER, FEEL } from '../config';
+import { BRAWLER, FEEL, TEXT_RESOLUTION, WORLD_SCALE } from '../config';
 import { BODY_H, BODY_W, FACE_Y } from '../art/IngredientArt';
+import { PROP_LAYOUT, svgToLocal } from '../art/CharacterArt';
 import { proceduralBodyKey } from '../art/overrides';
+import { bodyArt as getBodyArt, fitIcon, propTexture } from '../art/textures';
+import type { BodyArt } from '../art/textures';
 
 // A fighter is always in exactly ONE of these states (a "state machine").
 export type BrawlerState =
@@ -28,6 +31,8 @@ export interface FighterOptions {
   carriesSkewer?: boolean; // player only: the big trophy skewer on the shoulder
   ingredientId?: string;
   bodyTextureKey?: string;
+  bodyArt?: BodyArt;
+  worldScale?: number; // how much bigger than its 960x540 design it is drawn. Default: WORLD_SCALE
 }
 
 // Sword angle for each state, in degrees. 0 points forward, negative points up.
@@ -90,11 +95,14 @@ export class BrawlerFighter {
   private readonly body: Phaser.GameObjects.Image;
   private readonly eyes: Phaser.GameObjects.Arc[];
   private readonly brows: Phaser.GameObjects.Rectangle[];
+  private readonly lidPatches: Phaser.GameObjects.Ellipse[];
   private readonly squint: Phaser.GameObjects.Rectangle;
+  private readonly mouth: Phaser.GameObjects.Ellipse | null;
   private readonly stunStars: Phaser.GameObjects.Text[];
   private readonly sword: Phaser.GameObjects.Container; // front hand: strikes and parries
   private readonly blade: Phaser.GameObjects.Rectangle;
   private readonly bladeGlow: Phaser.GameObjects.Rectangle;
+  private readonly swordArt: Phaser.GameObjects.Image | null;
   private readonly shoulderSkewer: Phaser.GameObjects.Container | null = null; // player only: holds the trophies
   private readonly healthBar: Phaser.GameObjects.Rectangle | null = null;
 
@@ -107,6 +115,10 @@ export class BrawlerFighter {
     this.maxHealth = options.health;
     this.telegraphs = options.telegraphs ?? false;
     this.ingredientId = options.ingredientId ?? 'paneer';
+    const bodyArt = options.bodyArt ?? (options.bodyTextureKey ? null : getBodyArt(scene, this.ingredientId));
+    const worldScale = options.worldScale ?? WORLD_SCALE;
+    // Text inside the fighter is scaled up with it, so it is drawn sharper to match.
+    const textResolution = TEXT_RESOLUTION * worldScale;
 
     const shadow = scene.add.ellipse(0, 0, 96, 20, 0x000000, 0.35);
     this.glow = scene.add.circle(0, -54, 72, SPECIAL_GOLD, 0.28).setVisible(false);
@@ -117,47 +129,73 @@ export class BrawlerFighter {
       .setStrokeStyle(3, WARNING_RED, 0.9)
       .setVisible(false);
     this.warningMark = scene.add
-      .text(0, -145, '!', { fontFamily: 'sans-serif', fontSize: '40px', fontStyle: 'bold', color: '#ff3b30' })
+      .text(0, -145, '!', { fontFamily: 'sans-serif', fontSize: '40px', fontStyle: 'bold', color: '#ff3b30', resolution: textResolution })
       .setOrigin(0.5)
       .setStroke('#ffffff', 5)
       .setVisible(false);
-    this.body = scene.add
-      .image(0, 0, options.bodyTextureKey ?? proceduralBodyKey(this.ingredientId))
-      .setOrigin(0.5, 1)
-      .setDisplaySize(BODY_W, BODY_H);
+    const art = bodyArt ?? {
+      key: options.bodyTextureKey ?? proceduralBodyKey(this.ingredientId),
+      width: BODY_W,
+      height: BODY_H,
+      originX: 0.5,
+      originY: 1,
+      bakedFace: null,
+    };
+    this.body = scene.add.image(0, 0, art.key).setOrigin(art.originX, art.originY).setDisplaySize(art.width, art.height);
     const faceY = FACE_Y[this.ingredientId] ?? FACE_Y.generic;
-    this.eyes = [
-      scene.add.circle(11, faceY, 3.5, FACE_INK),
-      scene.add.circle(23, faceY + 1, 3.5, FACE_INK),
-    ];
+    const leftEye = art.bakedFace ? svgToLocal(art.bakedFace.leftEye) : { x: 11, y: faceY };
+    const rightEye = art.bakedFace ? svgToLocal(art.bakedFace.rightEye) : { x: 23, y: faceY + 1 };
+    this.eyes = art.bakedFace ? [] : [scene.add.circle(leftEye.x, leftEye.y, 3.5, FACE_INK), scene.add.circle(rightEye.x, rightEye.y, 3.5, FACE_INK)];
+    this.lidPatches = art.bakedFace
+      ? [
+          scene.add.ellipse(leftEye.x, leftEye.y, 11, 12, art.bakedFace.eyeLidColour).setVisible(false),
+          scene.add.ellipse(rightEye.x, rightEye.y, 11, 12, art.bakedFace.eyeLidColour).setVisible(false),
+        ]
+      : [];
     this.brows = [
-      scene.add.rectangle(10, faceY - 8, 12, 3, FACE_INK).setAngle(-18).setVisible(false),
-      scene.add.rectangle(23, faceY - 8, 12, 3, FACE_INK).setAngle(18).setVisible(false),
+      scene.add.rectangle(leftEye.x, leftEye.y - 8, 12, 3, FACE_INK).setAngle(-18).setVisible(false),
+      scene.add.rectangle(rightEye.x, rightEye.y - 8, 12, 3, FACE_INK).setAngle(18).setVisible(false),
     ];
-    this.squint = scene.add.rectangle(17, faceY, 18, 3, FACE_INK).setVisible(false);
-    const mouth = scene.add.ellipse(21, faceY + 12, 8, 4, FACE_INK);
+    const eyeMidX = (leftEye.x + rightEye.x) / 2;
+    const eyeMidY = (leftEye.y + rightEye.y) / 2;
+    this.squint = scene.add.rectangle(eyeMidX, eyeMidY, art.bakedFace ? 24 : 18, 3, FACE_INK).setVisible(false);
+    this.mouth = art.bakedFace ? null : scene.add.ellipse(21, faceY + 12, 8, 4, FACE_INK);
 
     // Fencing sword: a hilt, a guard and a slim blade, held out front.
-    const grip = scene.add.rectangle(-8, 0, 16, 7, 0x5a3a22).setOrigin(0, 0.5);
-    const guard = scene.add.rectangle(8, 0, 6, 24, SWORD_GUARD);
+    const swordKey = propTexture(scene, 'fencing_sword');
+    const grip = scene.add.rectangle(-8, 0, 16, 7, 0x5a3a22).setOrigin(0, 0.5).setVisible(!swordKey);
+    const guard = scene.add.rectangle(8, 0, 6, 24, SWORD_GUARD).setVisible(!swordKey);
     this.bladeGlow = scene.add.rectangle(11, 0, 108, 12, SPECIAL_GOLD, 0.55).setOrigin(0, 0.5).setVisible(false);
-    this.blade = scene.add.rectangle(11, 0, 104, 4, SWORD_STEEL).setOrigin(0, 0.5);
-    this.sword = scene.add.container(22, -48, [grip, this.bladeGlow, this.blade, guard]);
+    this.blade = scene.add.rectangle(11, 0, 104, 4, SWORD_STEEL).setOrigin(0, 0.5).setVisible(!swordKey);
+    this.swordArt = swordKey
+      ? scene.add
+          .image(0, 0, swordKey)
+          .setOrigin(PROP_LAYOUT.fencing_sword.originX, PROP_LAYOUT.fencing_sword.originY)
+          .setDisplaySize(PROP_LAYOUT.fencing_sword.width, PROP_LAYOUT.fencing_sword.height)
+      : null;
+    this.sword = scene.add.container(22, -48, [grip, this.bladeGlow, this.blade, guard, ...(this.swordArt ? [this.swordArt] : [])]);
 
     const props: Phaser.GameObjects.GameObject[] = [this.glow, this.warningGlow, this.aura];
     if (options.carriesSkewer) {
-      const rod = scene.add.rectangle(0, 0, SHOULDER_LENGTH, 5, SKEWER_WOOD).setOrigin(0, 0.5);
-      const handle = scene.add.rectangle(0, 0, 18, 9, 0x5a3a22).setOrigin(0, 0.5);
-      const tip = scene.add.rectangle(SHOULDER_LENGTH, 0, 8, 5, SWORD_STEEL).setOrigin(0, 0.5);
-      this.shoulderSkewer = scene.add.container(SHOULDER_X, SHOULDER_Y, [rod, handle, tip]);
+      const skewerKey = propTexture(scene, 'shoulder_skewer');
+      const rod = scene.add.rectangle(0, 0, SHOULDER_LENGTH, 5, SKEWER_WOOD).setOrigin(0, 0.5).setVisible(!skewerKey);
+      const handle = scene.add.rectangle(0, 0, 18, 9, 0x5a3a22).setOrigin(0, 0.5).setVisible(!skewerKey);
+      const tip = scene.add.rectangle(SHOULDER_LENGTH, 0, 8, 5, SWORD_STEEL).setOrigin(0, 0.5).setVisible(!skewerKey);
+      const skewerArt = skewerKey
+        ? scene.add
+            .image(0, 0, skewerKey)
+            .setOrigin(PROP_LAYOUT.shoulder_skewer.originX, PROP_LAYOUT.shoulder_skewer.originY)
+            .setDisplaySize(PROP_LAYOUT.shoulder_skewer.width, PROP_LAYOUT.shoulder_skewer.height)
+        : null;
+      this.shoulderSkewer = scene.add.container(SHOULDER_X, SHOULDER_Y, [rod, handle, tip, ...(skewerArt ? [skewerArt] : [])]);
       this.shoulderSkewer.setAngle(SHOULDER_ANGLE);
       props.push(this.shoulderSkewer); // behind the body, so it reads as carried on the back
     }
-    this.pose = scene.add.container(0, 0, [this.body, ...this.eyes, ...this.brows, this.squint, mouth, this.sword]);
+    this.pose = scene.add.container(0, 0, [this.body, ...this.eyes, ...this.lidPatches, ...this.brows, this.squint, ...(this.mouth ? [this.mouth] : []), this.sword]);
     props.push(this.pose);
     this.stunStars = [
-      scene.add.text(0, -112, '✦', { fontFamily: 'sans-serif', fontSize: '22px', color: '#ffe46b' }).setOrigin(0.5).setVisible(false),
-      scene.add.text(0, -112, '✦', { fontFamily: 'sans-serif', fontSize: '18px', color: '#fff3a0' }).setOrigin(0.5).setVisible(false),
+      scene.add.text(0, -112, '✦', { fontFamily: 'sans-serif', fontSize: '22px', color: '#ffe46b', resolution: textResolution }).setOrigin(0.5).setVisible(false),
+      scene.add.text(0, -112, '✦', { fontFamily: 'sans-serif', fontSize: '18px', color: '#fff3a0', resolution: textResolution }).setOrigin(0.5).setVisible(false),
     ];
     props.push(...this.stunStars);
     this.visual = scene.add.container(0, 0, props);
@@ -170,7 +208,7 @@ export class BrawlerFighter {
     }
 
     // A container moves all of its parts together.
-    this.sprite = scene.add.container(x, y, parts).setScale(look.scale);
+    this.sprite = scene.add.container(x, y, parts).setScale(look.scale * worldScale);
     this.draw();
   }
 
@@ -222,8 +260,8 @@ export class BrawlerFighter {
     if (skewer && this.skewerCount < BRAWLER.skewerVisualCap) {
       const chunk = this.scene.add
         .image(CHUNK_START + this.skewerCount * CHUNK_STEP, 0, textureKey)
-        .setDisplaySize(15, 17)
         .setAngle((this.skewerCount % 3 - 1) * 9);
+      fitIcon(chunk, 17);
       const fullX = chunk.scaleX;
       const fullY = chunk.scaleY;
       chunk.setScale(0);
@@ -293,6 +331,10 @@ export class BrawlerFighter {
     this.sword.setAngle(SWORD_ANGLE[state]);
     this.blade.setFillStyle(this.specialCharged ? SPECIAL_GOLD : SWORD_STEEL);
     this.bladeGlow.setVisible(this.specialCharged).setAlpha(0.35 + 0.2 * Math.sin(clockMs / 90));
+    if (this.swordArt) {
+      if (this.specialCharged) this.swordArt.setTint(SPECIAL_GOLD);
+      else this.swordArt.clearTint();
+    }
 
     const idle = state === 'ready';
     const stunned = state === 'stunned';
@@ -315,6 +357,7 @@ export class BrawlerFighter {
     const showAura = warning || (this.telegraphs && state === 'lunge') || state === 'parry' || stunned;
     this.aura.setVisible(showAura).setStrokeStyle(3, auraColour, 0.9);
     for (const eye of this.eyes) eye.setVisible(state !== 'hurt');
+    for (const patch of this.lidPatches) patch.setVisible(state === 'hurt');
     for (const brow of this.brows) brow.setVisible(warning || state === 'lunge');
     this.squint.setVisible(state === 'hurt');
     for (let i = 0; i < this.stunStars.length; i++) {

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { CANVAS } from './config';
 import { DuelScene } from './DuelScene';
 import { BootScene } from './scenes/BootScene';
 import { BrawlerScene } from './scenes/BrawlerScene';
@@ -15,9 +16,11 @@ import { ResultsScene } from './scenes/ResultsScene';
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
-  width: 960,
-  height: 540,
+  width: CANVAS.width, // 1920 x 1080: 16:9 Full HD, scaled down smoothly to fit smaller screens
+  height: CANVAS.height,
   backgroundColor: '#1d1411',
+  // Smooth vector-style art, not pixel art: anti-aliased, with sub-pixel positions.
+  render: { pixelArt: false, antialias: true, roundPixels: false },
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   scene: [BootScene, HomeScene, CharacterScene, BrawlerScene, ResultsScene, LeaderboardScene, DuelScene],
 });

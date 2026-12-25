@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#76b584"/><stop offset="1" stop-color="#477b5c"/></linearGradient>
+    <pattern id="pine" width="240" height="250" patternUnits="userSpaceOnUse">
+      <path d="M23 225 53 156 37 165 61 113 47 121 72 61 98 121 84 113 108 165 92 156 122 225Z" fill="#315d4a"/>
+      <path d="M133 237 157 180 145 185 166 138 154 144 177 88 199 144 187 138 207 185 195 180 218 237Z" fill="#3b6b50"/>
+      <path d="M64 225h16v23H64Zm105 0h15v23h-15Z" fill="#71553a"/>
+    </pattern>
+  </defs>
+  <path d="M0 575C180 575 180 505 360 505S540 610 720 575 900 500 1080 535 1260 620 1440 575 1620 505 1800 535C1860 545 1860 575 1920 575V820H0Z" fill="#88b878" opacity=".8"/>
+  <path d="M0 615C180 615 180 550 360 550S540 675 720 615 900 540 1080 570 1260 680 1440 615 1620 545 1800 570C1860 580 1860 615 1920 615V900H0Z" fill="url(#hill)"/>
+  <path d="M0 563C180 563 180 510 360 510S540 600 720 563 900 495 1080 525 1260 610 1440 563 1620 500 1800 525C1860 535 1860 563 1920 563V810H0Z" fill="url(#pine)" opacity=".88"/>
+  <path d="M0 768Q280 690 520 754T1040 735T1530 760T1920 768V950H0Z" fill="#4d8259" opacity=".56"/>
+</svg>

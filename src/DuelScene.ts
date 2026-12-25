@@ -27,12 +27,15 @@ export class DuelScene extends Phaser.Scene {
     this.over = false;
     this.started = false;
 
+    // The duel is drawn for 960x540. The game canvas is 1920x1080, so zoom in to fill it.
+    this.cameras.main.setZoom(2).centerOn(480, 270);
+
     this.add.rectangle(480, 470, 960, 140, 0x3a2a22); // ground
     this.player = new Fighter(this, 300, PANEER, 1, TUNING.playerHealth);
     this.enemy = new Fighter(this, 660, CAPSICUM, -1, TUNING.enemyHealth);
     this.startEnemyWait();
 
-    const style = { fontFamily: 'sans-serif', color: '#ffffff', align: 'center' };
+    const style = { fontFamily: 'sans-serif', color: '#ffffff', align: 'center', resolution: 2 };
     this.hud = this.add.text(480, 30, '', { ...style, fontSize: '24px' }).setOrigin(0.5, 0);
     this.message = this.add.text(480, 180, '', { ...style, fontSize: '44px' }).setOrigin(0.5);
     this.add

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { FEEL } from '../config';
+import { FEEL, TEXT_RESOLUTION } from '../config';
 import { floatLook } from '../combat/feel';
 
 interface Label {
@@ -19,14 +19,15 @@ export class FloatingTextPool {
     for (let i = 0; i < FEEL.floatText.poolSize; i++) {
       const text = scene.add
         .text(0, 0, '', {
-          fontFamily: 'sans-serif',
+          fontFamily: "'Trebuchet MS', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif",
           fontSize: `${FEEL.floatText.fontSize}px`,
           fontStyle: 'bold',
           color: '#ffffff',
           align: 'center',
+          resolution: TEXT_RESOLUTION,
         })
         .setOrigin(0.5)
-        .setStroke('#1b1226', 6)
+        .setStroke('#1b1226', 12)
         .setDepth(depth)
         .setVisible(false);
       this.labels.push({ text, ageMs: 0, startY: 0, active: false });
@@ -42,7 +43,7 @@ export class FloatingTextPool {
     let lift = 0;
     for (const other of this.labels) {
       if (other === slot || !other.active) continue;
-      if (Math.abs(other.text.x - x) < 140 && Math.abs(other.startY - (y - lift)) < FEEL.floatText.stackGapPx) {
+      if (Math.abs(other.text.x - x) < FEEL.floatText.stackRadiusPx && Math.abs(other.startY - (y - lift)) < FEEL.floatText.stackGapPx) {
         lift += FEEL.floatText.stackGapPx;
       }
     }

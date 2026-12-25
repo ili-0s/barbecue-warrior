@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="river" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#71c9d0"/><stop offset=".48" stop-color="#4ca8b7"/><stop offset="1" stop-color="#317f92"/></linearGradient>
+    <pattern id="water" width="192" height="130" patternUnits="userSpaceOnUse">
+      <path d="M8 28q35-16 72 0t72 0m-128 55q36-16 72 0t72 0m-128 40q36-16 72 0t72 0" fill="none" stroke="#b6eee0" stroke-width="6" stroke-linecap="round" opacity=".45"/>
+      <path d="M104 50q24-9 48 0" fill="none" stroke="#e8f7cf" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+    </pattern>
+  </defs>
+  <path d="M0 426Q210 393 412 429T810 420T1225 432T1620 411T1920 426V812H0Z" fill="#5d9c67"/>
+  <path d="M0 466Q240 428 474 475T938 464T1420 475T1920 466V755H0Z" fill="url(#river)"/>
+  <path d="M0 466Q240 428 474 475T938 464T1420 475T1920 466V755H0Z" fill="url(#water)" opacity=".72"/>
+  <path d="M0 454Q240 420 474 462T938 451T1420 462T1920 454" fill="none" stroke="#d5d69c" stroke-width="20" opacity=".8"/>
+  <path d="M0 749Q260 712 510 754T1030 742T1510 758T1920 749V910H0Z" fill="#7b9b61" opacity=".85"/>
+  <g fill="#f5cb77"><circle cx="56" cy="480" r="9"/><circle cx="116" cy="452" r="7"/><circle cx="182" cy="471" r="8"/><circle cx="1840" cy="460" r="8"/><circle cx="1895" cy="478" r="7"/></g>
+</svg>

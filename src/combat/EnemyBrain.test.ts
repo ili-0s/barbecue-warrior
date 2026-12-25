@@ -3,7 +3,7 @@ import { BRAWLER } from '../config';
 import { AttackTokenManager } from './AttackTokenManager';
 import { EnemyBrain, type BrainBody, type BrainEvent, type BrainStats, type BrainWorld } from './EnemyBrain';
 
-const STATS: BrainStats = { moveSpeed: 140, windupMs: 700, lungeMs: 250, lungeSpeed: 320, recoverMs: 480 };
+const STATS: BrainStats = { moveSpeed: 280, windupMs: 700, lungeMs: 250, lungeSpeed: 640, recoverMs: 480 };
 const FRAME_MS = 16;
 
 // A small repeatable random number generator, so the tests never flake.
@@ -21,8 +21,8 @@ function makeWorld(nowMs = 0): BrainWorld {
   return {
     nowMs,
     difficulty: 0,
-    target: { x: 500, y: 420 },
-    bounds: { minX: 0, maxX: 2000, minY: BRAWLER.floorMinY, maxY: BRAWLER.floorMaxY },
+    target: { x: 1000, y: 840 },
+    bounds: { minX: 0, maxX: 4000, minY: BRAWLER.floorMinY, maxY: BRAWLER.floorMaxY },
   };
 }
 
@@ -42,7 +42,7 @@ describe('EnemyBrain', () => {
     const bodies: BrainBody[] = [];
     const brains: EnemyBrain[] = [];
     for (let i = 0; i < 5; i++) {
-      bodies.push({ x: 900 + i * 80, y: 360 + i * 30, facing: -1 });
+      bodies.push({ x: 1800 + i * 160, y: 720 + i * 60, facing: -1 });
       brains.push(new EnemyBrain(i, bodies[i], STATS, tokens, rng));
     }
 
@@ -67,7 +67,7 @@ describe('EnemyBrain', () => {
     const tokens = new AttackTokenManager(2);
     tokens.request(100); // both tokens are taken by someone else
     tokens.request(101);
-    const body: BrainBody = { x: 620, y: 420, facing: -1 };
+    const body: BrainBody = { x: 1240, y: 840, facing: -1 };
     const brain = new EnemyBrain(1, body, STATS, tokens, seededRng(3));
     const world = makeWorld();
 
@@ -84,7 +84,7 @@ describe('EnemyBrain', () => {
 
   it('telegraphs, then lunges, then strikes, with the roster timings', () => {
     const tokens = new AttackTokenManager(2);
-    const body: BrainBody = { x: 800, y: 380, facing: -1 };
+    const body: BrainBody = { x: 1600, y: 760, facing: -1 };
     const brain = new EnemyBrain(1, body, STATS, tokens, seededRng(11));
     const world = makeWorld();
 
@@ -110,7 +110,7 @@ describe('EnemyBrain', () => {
   it('winds up faster late in the run', () => {
     const timeWindup = (difficulty: number) => {
       const tokens = new AttackTokenManager(2);
-      const brain = new EnemyBrain(1, { x: 800, y: 380, facing: -1 }, STATS, tokens, seededRng(11));
+      const brain = new EnemyBrain(1, { x: 1600, y: 760, facing: -1 }, STATS, tokens, seededRng(11));
       const world = { ...makeWorld(), difficulty };
       const windupAt = runUntil(brain, world, 'windup');
       return runUntil(brain, world, 'lunge') - windupAt;
@@ -121,7 +121,7 @@ describe('EnemyBrain', () => {
 
   it('gives its token back after an attack', () => {
     const tokens = new AttackTokenManager(2);
-    const brain = new EnemyBrain(1, { x: 800, y: 380, facing: -1 }, STATS, tokens, seededRng(11));
+    const brain = new EnemyBrain(1, { x: 1600, y: 760, facing: -1 }, STATS, tokens, seededRng(11));
     const world = makeWorld();
 
     runUntil(brain, world, 'strike');
@@ -133,7 +133,7 @@ describe('EnemyBrain', () => {
 
   it('is stunned by a parry, then goes back to waiting', () => {
     const tokens = new AttackTokenManager(2);
-    const brain = new EnemyBrain(1, { x: 800, y: 380, facing: -1 }, STATS, tokens, seededRng(11));
+    const brain = new EnemyBrain(1, { x: 1600, y: 760, facing: -1 }, STATS, tokens, seededRng(11));
     const world = makeWorld();
 
     runUntil(brain, world, 'lunge');
@@ -148,7 +148,7 @@ describe('EnemyBrain', () => {
 
   it('flinches when struck, but not once its attack has begun', () => {
     const tokens = new AttackTokenManager(2);
-    const brain = new EnemyBrain(1, { x: 800, y: 380, facing: -1 }, STATS, tokens, seededRng(11));
+    const brain = new EnemyBrain(1, { x: 1600, y: 760, facing: -1 }, STATS, tokens, seededRng(11));
     const world = makeWorld();
 
     expect(brain.hurt(200)).toBe(true);
@@ -161,7 +161,7 @@ describe('EnemyBrain', () => {
 
   it('frees its token when disposed', () => {
     const tokens = new AttackTokenManager(2);
-    const brain = new EnemyBrain(1, { x: 800, y: 380, facing: -1 }, STATS, tokens, seededRng(11));
+    const brain = new EnemyBrain(1, { x: 1600, y: 760, facing: -1 }, STATS, tokens, seededRng(11));
 
     runUntil(brain, makeWorld(), 'windup');
     brain.dispose();

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="160" viewBox="0 0 128 160">
+  <defs><linearGradient id="mushroom" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#f8e9d2"/><stop offset=".65" stop-color="#c3a98b"/><stop offset="1" stop-color="#8d7059"/></linearGradient></defs>
+  <path d="M53 137v10m24-10v10" stroke="#4a2a1a" stroke-width="6" stroke-linecap="round"/><ellipse cx="52" cy="147" rx="10" ry="5" fill="#6c3825"/><ellipse cx="76" cy="147" rx="10" ry="5" fill="#6c3825"/>
+  <path d="M51 88q-5 22-8 43-1 10 9 11h30q10-2 7-12l-13-43Z" fill="#f2dfc5" stroke="#4a2a1a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M20 79q1-29 34-40 29-10 51 12 12 12 5 31-4 11-21 17-26 13-55 0-17-7-14-20Z" fill="url(#mushroom)" stroke="#4a2a1a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M31 72q17-23 40-24" fill="none" stroke="#fff7e9" stroke-width="6" stroke-linecap="round" opacity=".8"/><circle cx="40" cy="65" r="5" fill="#9a7a5e"/><circle cx="91" cy="67" r="6" fill="#9a7a5e"/>
+  <ellipse cx="63" cy="91" rx="7" ry="4" fill="#ffaaa0" opacity=".85"/><ellipse cx="101" cy="91" rx="7" ry="4" fill="#ffaaa0" opacity=".85"/>
+  <ellipse id="eye-left" cx="71" cy="85" rx="5" ry="7" fill="#fffdf5" stroke="#4a2a1a" stroke-width="2"/><ellipse id="eye-right" cx="87" cy="85" rx="5" ry="7" fill="#fffdf5" stroke="#4a2a1a" stroke-width="2"/>
+  <circle cx="73" cy="87" r="2.6" fill="#302017"/><circle cx="89" cy="87" r="2.6" fill="#302017"/><path d="M77 99q4 5 8 0" fill="none" stroke="#4a2a1a" stroke-width="3" stroke-linecap="round"/>
+</svg>

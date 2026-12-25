@@ -52,40 +52,52 @@ export const BOOTH = {
   boardRows: 10,
 };
 
+// The brawler is laid out for a 1920x1080 canvas, which is exactly 2x the
+// original 960x540 design. Distances and speeds below are in canvas pixels, so
+// the game plays the same as before, just bigger and sharper.
+// The duel above is still laid out at 960x540 and is zoomed to fit (see DuelScene).
+export const CANVAS = { width: 1920, height: 1080 };
+export const WORLD_SCALE = 2; // characters and props are drawn this much bigger than their 960x540 design
+
+// Text is rendered at up to 2x the canvas resolution, so it stays sharp when the
+// 1920x1080 canvas is scaled to fit a screen.
+export const TEXT_RESOLUTION = Math.min(typeof window === 'undefined' ? 2 : window.devicePixelRatio || 2, 2);
+
 // Everything below belongs to the side-scrolling brawler (BrawlerScene).
 // The duel above does not read any of it.
 export const BRAWLER = {
   roundDurationMs: 120000, // one run lasts exactly two minutes
 
   // The screen, and the strip of floor fighters can walk on
-  viewWidth: 960,
-  viewHeight: 540,
-  floorMinY: 340, // furthest from the camera (top of the floor band)
-  floorMaxY: 495, // closest to the camera (bottom of the floor band)
+  viewWidth: CANVAS.width,
+  viewHeight: CANVAS.height,
+  floorMinY: 680, // furthest from the camera (top of the floor band)
+  floorMaxY: 990, // closest to the camera (bottom of the floor band)
+  playerStartX: 440,
 
   // Camera
-  cameraAnchorX: 340, // where the player sits on screen once the camera follows
+  cameraAnchorX: 680, // where the player sits on screen once the camera follows
   cameraFollowRate: 8, // higher = the camera catches up faster
-  leftMargin: 50, // the player can't walk closer than this to the left screen edge
-  rightMargin: 40,
+  leftMargin: 100, // the player can't walk closer than this to the left screen edge
+  rightMargin: 80,
 
   // Player
   playerHealth: 5,
-  walkSpeedX: 280, // pixels per second
-  walkSpeedY: 190,
+  walkSpeedX: 560, // pixels per second
+  walkSpeedY: 380,
   hurtMs: 220, // you are knocked out of your move for this long
   hurtInvulnMs: 800, // no second hit can land during this
 
   // Hit detection: a hit needs BOTH distances to be small enough
-  reach: 150, // sideways distance of your normal strike
-  laneTolerance: 34, // how far apart in depth two fighters can be and still connect
+  reach: 300, // sideways distance of your normal strike
+  laneTolerance: 68, // how far apart in depth two fighters can be and still connect
 
   // Strike
   strikeWindupMs: 90, // delay between the click and the hit
   strikeRecoverMs: 220, // you can't walk, strike or parry during this
   strikeDamage: 1,
   stunnedDamage: 2, // strikes hurt more against a stunned (parried) enemy
-  hitKnockback: 16,
+  hitKnockback: 32,
 
   // Parry
   parryWindowMs: 260, // how long a parry stays active after the click
@@ -94,17 +106,17 @@ export const BRAWLER = {
   // Special attack: the Skewer Lunge
   parriesForSpecial: 3,
   specialDamage: 4,
-  specialReach: 380,
-  specialLaneTolerance: 48,
+  specialReach: 760,
+  specialLaneTolerance: 96,
   specialLungeMs: 180,
-  specialLungeSpeed: 700,
+  specialLungeSpeed: 1400,
 
   // Enemies (per-ingredient numbers live in src/data/roster.ts)
-  enemyReach: 115, // sideways distance of an enemy thrust, measured as it ends
+  enemyReach: 230, // sideways distance of an enemy thrust, measured as it ends
   enemyStunMs: 1100, // your free hits after a parry
   enemyHurtMs: 200, // flinch after being struck
   enemyDeathMs: 260,
-  enemySeparation: 56, // enemies push apart when closer than this
+  enemySeparation: 112, // enemies push apart when closer than this
   maxAttackers: 2, // attack tokens: at most this many enemies attack at once
   attackGapMs: 450, // two enemies never start a windup closer together than this
   windupSpeedup: 0.3, // by the end of the run windups are this much shorter
@@ -112,16 +124,16 @@ export const BRAWLER = {
 
   // Crowd AI. Enemies without a token keep to a flank spot near the player.
   ai: {
-    flankDistance: { min: 210, max: 320 }, // sideways gap kept while waiting
-    flankLaneOffset: { min: 55, max: 110 }, // depth gap kept while waiting
+    flankDistance: { min: 420, max: 640 }, // sideways gap kept while waiting
+    flankLaneOffset: { min: 110, max: 220 }, // depth gap kept while waiting
     flankSpeedScale: 0.7, // waiting enemies stroll rather than run
     flankRepositionMs: { min: 1100, max: 2200 }, // how often they pick a new spot
     flankSwitchSideChance: 0.25,
     attackWaitMs: { min: 500, max: 1800 }, // pause before asking for a token
-    strikeDistance: 120, // where a token holder wants to stand
-    strikeRange: 150, // it winds up once it is this close...
-    strikeLaneAlign: 14, // ...and this well lined up in depth
-    hurryDistance: 380, // enemies further than this from where they want to be run...
+    strikeDistance: 240, // where a token holder wants to stand
+    strikeRange: 300, // it winds up once it is this close...
+    strikeLaneAlign: 28, // ...and this well lined up in depth
+    hurryDistance: 760, // enemies further than this from where they want to be run...
     hurrySpeedScale: 2.2, // ...this much faster, so nobody is left behind
   },
 
@@ -129,18 +141,20 @@ export const BRAWLER = {
   // OR spawnIntervalMs after it, so holding D or standing still both lose.
   waveSize: { min: 2, max: 3 },
   maxAliveEnemies: 5, // never more than this many enemies at once
-  spawnAdvancePx: 420, // walk this far right past the last spawn to trigger the next
+  spawnAdvancePx: 840, // walk this far right past the last spawn to trigger the next
   spawnIntervalMs: 6500, // ...or wait this long since the last spawn
   spawnEmptyDelayMs: 1500, // with nobody alive, the next wave comes after this pause
-  offscreenMarginPx: 220, // an enemy this far behind the camera is moved back ahead
-  spawnAheadPx: 70, // enemies appear this far beyond the right screen edge
-  spawnSpacingPx: 80,
+  offscreenMarginPx: 440, // an enemy this far behind the camera is moved back ahead
+  spawnAheadPx: 140, // enemies appear this far beyond the right screen edge
+  spawnSpacingPx: 160,
+  enemyLeftPadPx: 60, // enemies stay at least this far inside the left screen edge
+  enemyRightRunPx: 800, // ...and may wander this far beyond the right screen edge
 
   // Ingredient pickups
   pickupBlinkMs: 3500,
   pickupDespawnMs: 5000,
-  pickupRadiusX: 42,
-  pickupRadiusY: 26,
+  pickupRadiusX: 84,
+  pickupRadiusY: 52,
   healEveryPickups: 3, // every 3rd ingredient collected...
   healAmount: 1, // ...gives this much health back
   skewerVisualCap: 10, // most ingredients drawn on the shoulder skewer; the HUD has the real count
@@ -159,27 +173,32 @@ export const FEEL = {
   floatText: {
     poolSize: 10,
     lifeMs: 950,
-    risePx: 58,
+    risePx: 116,
     popMs: 150,
     fadeMs: 320,
-    fontSize: 26,
-    headY: -150, // above the fighter's feet
-    stackGapPx: 28, // a second label at the same spot sits this much higher
+    fontSize: 52,
+    headY: -150, // above the fighter's feet, in the fighter's own units (it is scaled with the fighter)
+    stackGapPx: 56, // a second label at the same spot sits this much higher
+    stackRadiusPx: 280, // labels closer than this sideways count as the same spot
   },
   sound: { master: 0.5 },
 };
 
 export const ART = {
-  parallax: { sky: 0, buildings: 0.14, stalls: 0.48, floor: 1 },
-  stringLights: { swayAmplitude: 5, swayPeriodMs: 2100 },
+  menu: { veilColour: 0x392b35, veilAlpha: 0.16 },
+  parallax: { sky_mountains: 0, mid_hills_trees: 0.12, river_bank: 0.42, road_floor: 1 },
+  clouds: { poolSize: 5, driftPxPerSecond: 12, parallax: 0.08, yMin: 95, yStep: 86, width: 240, height: 100, bobPeriodMs: 1300, bobAmplitudePx: 7 },
+  birds: { poolSize: 3, driftPxPerSecond: 74, parallax: 0.04, flapPeriodMs: 280, yMin: 180, yStep: 68, frameWidth: 64, frameHeight: 48, bobPeriodMs: 370, bobAmplitudePx: 8 },
+  shimmer: { poolSize: 18, spawnEveryMs: 150, lifetimeMs: 1150, lifetimeMinScale: 0.75, lifetimeVariance: 0.5, speedPxPerSecond: 44, speedMinScale: 0.6, speedVariance: 0.8, rotationJitter: 0.08, maxAlpha: 0.72, yMin: 440, yMax: 690 },
+  stall: { width: 560, height: 440, baseY: 820, homeX: 1540, firstX: 150, everyPx: 3600, mouthX: 12, mouthY: 135, particleSpreadPx: 12, flagCount: 6, flagSwayDeg: 8, flagPeriodMs: 1500, flagBobPx: 4, lanternCount: 2, lanternPulseMs: 1200, lanternBaseAlpha: 0.55, lanternAlphaPulse: 0.2 },
   embers: {
     poolSize: 22,
     spawnEveryMs: 170,
     lifetimeMs: 1350,
     lifetimeVariance: 0.28,
-    speedY: -42,
+    speedY: -84,
     speedVariance: 0.28,
-    driftX: 24,
+    driftX: 48,
     spinSpeed: 0.8,
     minScale: 0.6,
     maxScale: 1.15,
@@ -190,9 +209,9 @@ export const ART = {
     spawnEveryMs: 420,
     lifetimeMs: 2600,
     lifetimeVariance: 0.28,
-    speedY: -22,
+    speedY: -44,
     speedVariance: 0.28,
-    driftX: 8,
+    driftX: 16,
     spinSpeed: 0.8,
     minScale: 0.7,
     maxScale: 1.3,

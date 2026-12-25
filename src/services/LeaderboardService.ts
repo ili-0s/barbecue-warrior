@@ -2,8 +2,10 @@
 // storage (private mode, sandboxed iframe) it quietly keeps them in memory
 // instead. No Phaser in here, so every rule is unit tested.
 
+import { isValidPlayerName } from '../combat/rules';
+
 export interface ScoreEntry {
-  initials: string;
+  name: string; // the player's name, 1 to 20 characters
   score: number; // ingredients on the shoulder skewer
   avgReactionMs: number | null; // null when the player never parried
   maxStreak: number;
@@ -49,12 +51,14 @@ export function parseEntries(raw: string | null): ScoreEntry[] {
   for (const item of data) {
     if (!item || typeof item !== 'object') continue;
     const e = item as Record<string, unknown>;
-    if (typeof e.initials !== 'string' || !/^[A-Z]{3}$/.test(e.initials)) continue;
+    // Scores saved before player names existed used a 3-letter `initials` field.
+    const savedName = typeof e.name === 'string' ? e.name : e.initials;
+    if (typeof savedName !== 'string' || !isValidPlayerName(savedName)) continue;
     if (typeof e.score !== 'number' || !Number.isFinite(e.score)) continue;
     const ms = e.avgReactionMs;
     if (ms !== null && (typeof ms !== 'number' || !Number.isFinite(ms))) continue;
     valid.push({
-      initials: e.initials,
+      name: savedName.trim(),
       score: e.score,
       avgReactionMs: ms as number | null,
       maxStreak: typeof e.maxStreak === 'number' && Number.isFinite(e.maxStreak) ? e.maxStreak : 0,
@@ -105,9 +109,9 @@ export class LeaderboardService {
     return rank;
   }
 
-  // True when a score would make the top 10 (so the player is asked for initials).
+  // True when a score would make the top 10 (so the player is asked for a name).
   qualifies(score: number, avgReactionMs: number | null): boolean {
-    const probe: ScoreEntry = { initials: 'AAA', score, avgReactionMs, maxStreak: 0, ingredientId: '' };
+    const probe: ScoreEntry = { name: 'probe', score, avgReactionMs, maxStreak: 0, ingredientId: '' };
     return rankFor(this.load(), probe) !== null;
   }
 

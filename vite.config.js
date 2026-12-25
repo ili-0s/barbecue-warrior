@@ -4,11 +4,11 @@ import { resolve } from 'node:path';
 const virtualId = 'virtual:art-overrides';
 const resolvedVirtualId = `\0${virtualId}`;
 
-function pngNames(directory) {
+function assetNames(directory, extension) {
   if (!existsSync(directory)) return [];
   return readdirSync(directory, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.png'))
-    .map((entry) => entry.name.slice(0, -4))
+    .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith(`.${extension}`))
+    .map((entry) => entry.name.slice(0, -(extension.length + 1)))
     .sort();
 }
 
@@ -16,18 +16,25 @@ function artOverrides() {
   let root = process.cwd();
   let ingredientDirectory;
   let backgroundDirectory;
+  let propDirectory;
+  let uiDirectory;
+  let backgroundSvgDirectory;
   const moduleSource = () => {
-    const ingredients = JSON.stringify(pngNames(ingredientDirectory));
-    const backgrounds = JSON.stringify(pngNames(backgroundDirectory));
-    return `export const ingredientPngs = ${ingredients};\nexport const backgroundPngs = ${backgrounds};`;
+    const ingredients = JSON.stringify(assetNames(ingredientDirectory, 'png'));
+    const backgrounds = JSON.stringify(assetNames(backgroundDirectory, 'png'));
+    const ingredientSvgs = JSON.stringify(assetNames(ingredientDirectory, 'svg'));
+    const propSvgs = JSON.stringify(assetNames(propDirectory, 'svg'));
+    const uiSvgs = JSON.stringify(assetNames(uiDirectory, 'svg'));
+    const backgroundSvgs = JSON.stringify(assetNames(backgroundSvgDirectory, 'svg'));
+    const scenerySvgs = JSON.stringify(assetNames(backgroundDirectory, 'svg'));
+    return `export const ingredientPngs = ${ingredients};\nexport const backgroundPngs = ${backgrounds};\nexport const ingredientSvgs = ${ingredientSvgs};\nexport const propSvgs = ${propSvgs};\nexport const uiSvgs = ${uiSvgs};\nexport const backgroundSvgs = ${backgroundSvgs};\nexport const scenerySvgs = ${scenerySvgs};`;
   };
 
   const refresh = (server, file) => {
     const normalized = file.replaceAll('\\', '/');
-    const ingredientPath = ingredientDirectory.replaceAll('\\', '/');
-    const backgroundPath = backgroundDirectory.replaceAll('\\', '/');
-    if (!normalized.startsWith(`${ingredientPath}/`) && !normalized.startsWith(`${backgroundPath}/`)) return;
-    if (!normalized.toLowerCase().endsWith('.png')) return;
+    const watchedPaths = [ingredientDirectory, backgroundDirectory, propDirectory, uiDirectory, backgroundSvgDirectory].map((path) => path.replaceAll('\\', '/'));
+    if (!watchedPaths.some((path) => normalized.startsWith(`${path}/`))) return;
+    if (!/\.(png|svg)$/i.test(normalized)) return;
     const module = server.moduleGraph.getModuleById(resolvedVirtualId);
     if (module) server.moduleGraph.invalidateModule(module);
     server.ws.send({ type: 'full-reload' });
@@ -39,6 +46,9 @@ function artOverrides() {
       root = config.root;
       ingredientDirectory = resolve(root, 'public', 'assets', 'ingredients');
       backgroundDirectory = resolve(root, 'public', 'assets', 'backgrounds');
+      propDirectory = resolve(root, 'public', 'assets', 'props');
+      uiDirectory = resolve(root, 'public', 'assets', 'ui');
+      backgroundSvgDirectory = backgroundDirectory;
     },
     resolveId(id) {
       return id === virtualId ? resolvedVirtualId : null;
@@ -48,7 +58,7 @@ function artOverrides() {
     },
     configureServer(server) {
       const assetsDirectory = resolve(root, 'public', 'assets');
-      server.watcher.add([assetsDirectory, ingredientDirectory, backgroundDirectory]);
+      server.watcher.add([assetsDirectory, ingredientDirectory, backgroundDirectory, propDirectory, uiDirectory]);
       server.watcher.on('add', (file) => refresh(server, file));
       server.watcher.on('unlink', (file) => refresh(server, file));
     },

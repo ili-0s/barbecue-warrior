@@ -1,15 +1,40 @@
 import { ROSTER } from '../data/roster';
 
-export type BackgroundLayer = 'sky' | 'buildings' | 'stalls' | 'floor';
+export type BackgroundLayer = 'sky_mountains' | 'mid_hills_trees' | 'river_bank' | 'road_floor';
+export type PropName = 'fencing_sword' | 'shoulder_skewer';
+export type UiName = 'heart' | 'heart_empty' | 'special_badge' | 'go_arrow' | 'sound_on' | 'sound_off';
+export type SceneryName = 'bird' | 'tandoor_stall' | 'cloud';
 
 const INGREDIENT_IDS = new Set(ROSTER.map((ingredient) => ingredient.id));
-const BACKGROUND_LAYERS = new Set<BackgroundLayer>(['sky', 'buildings', 'stalls', 'floor']);
+const BACKGROUND_LAYERS = new Set<BackgroundLayer>(['sky_mountains', 'mid_hills_trees', 'river_bank', 'road_floor']);
+const PROP_NAMES = new Set<PropName>(['fencing_sword', 'shoulder_skewer']);
+const UI_NAMES = new Set<UiName>(['heart', 'heart_empty', 'special_badge', 'go_arrow', 'sound_on', 'sound_off']);
+const SCENERY_NAMES = new Set<SceneryName>(['bird', 'tandoor_stall', 'cloud']);
 
 export function validIngredientNames(names: readonly string[]): Set<string> {
   return new Set(names.filter((name) => {
     const icon = name.endsWith('-icon') ? name.slice(0, -5) : name;
     return INGREDIENT_IDS.has(icon);
   }));
+}
+
+export function validIngredientSvgNames(names: readonly string[]): Set<string> {
+  return new Set(names.filter((name) => {
+    const icon = name.endsWith('-icon') ? name.slice(0, -5) : name;
+    return INGREDIENT_IDS.has(icon);
+  }));
+}
+
+export function validPropSvgNames(names: readonly string[]): Set<PropName> {
+  return new Set(names.filter((name): name is PropName => PROP_NAMES.has(name as PropName)));
+}
+
+export function validUiSvgNames(names: readonly string[]): Set<UiName> {
+  return new Set(names.filter((name): name is UiName => UI_NAMES.has(name as UiName)));
+}
+
+export function validScenerySvgNames(names: readonly string[]): Set<SceneryName> {
+  return new Set(names.filter((name): name is SceneryName => SCENERY_NAMES.has(name as SceneryName)));
 }
 
 export function validBackgroundNames(names: readonly string[]): Set<BackgroundLayer> {
@@ -32,22 +57,51 @@ export function iconPngKey(id: string): string {
   return `ingredient-icon-png:${INGREDIENT_IDS.has(id) ? id : ROSTER[0].id}`;
 }
 
+export function bodySvgKey(id: string): string {
+  return `ingredient-svg:${INGREDIENT_IDS.has(id) ? id : ROSTER[0].id}`;
+}
+
+export function iconSvgKey(id: string): string {
+  return `ingredient-icon-svg:${INGREDIENT_IDS.has(id) ? id : ROSTER[0].id}`;
+}
+
+export function propSvgKey(name: PropName): string {
+  return `prop-svg:${name}`;
+}
+
+export function uiSvgKey(name: UiName): string {
+  return `ui-${name.replaceAll('_', '-')}`;
+}
+
+export function scenerySvgKey(name: SceneryName): string {
+  return `scenery-svg:${name}`;
+}
+
 export function backgroundPngKey(layer: BackgroundLayer): string {
   return `background-png:${layer}`;
 }
 
-export function pickBodyKey(id: string, names: readonly string[]): string {
-  const valid = validIngredientNames(names);
-  return valid.has(id) ? bodyPngKey(id) : proceduralBodyKey(id);
+export function backgroundSvgKey(layer: BackgroundLayer): string {
+  return `background-svg:${layer}`;
 }
 
-export function pickIconKey(id: string, names: readonly string[]): string {
-  const valid = validIngredientNames(names);
-  if (valid.has(`${id}-icon`)) return iconPngKey(id);
-  if (valid.has(id)) return bodyPngKey(id);
+export function pickBodyKey(id: string, pngNames: readonly string[], svgNames: readonly string[] = []): string {
+  const validPngs = validIngredientNames(pngNames);
+  const validSvgs = validIngredientSvgNames(svgNames);
+  if (validPngs.has(id)) return bodyPngKey(id);
+  return validSvgs.has(id) ? bodySvgKey(id) : proceduralBodyKey(id);
+}
+
+export function pickIconKey(id: string, pngNames: readonly string[], svgNames: readonly string[] = []): string {
+  const validPngs = validIngredientNames(pngNames);
+  const validSvgs = validIngredientSvgNames(svgNames);
+  if (validPngs.has(`${id}-icon`)) return iconPngKey(id);
+  if (validPngs.has(id)) return bodyPngKey(id);
+  if (validSvgs.has(id) || validSvgs.has(`${id}-icon`)) return iconSvgKey(id);
   return proceduralIconKey(id);
 }
 
-export function pickBackground(layer: BackgroundLayer, names: readonly string[]): string | null {
-  return validBackgroundNames(names).has(layer) ? backgroundPngKey(layer) : null;
+export function pickBackground(layer: BackgroundLayer, pngNames: readonly string[], svgNames: readonly string[] = []): string | null {
+  if (validBackgroundNames(pngNames).has(layer)) return backgroundPngKey(layer);
+  return validBackgroundNames(svgNames).has(layer) ? backgroundSvgKey(layer) : null;
 }

@@ -48,7 +48,7 @@ You have 120 seconds. Your score is the number of ingredients on your skewer.
 | `src/combat/EnemyBrain.ts` | The one AI every enemy shares |
 | `src/entities/BrawlerFighter.ts` | One brawler character: ingredient art, state, sword and shoulder skewer |
 | `src/entities/IngredientPickup.ts` | A dropped ingredient that blinks, then vanishes |
-| `src/art/` | Procedural ingredient silhouettes, optional PNG overrides, and the parallax street |
+| `src/art/` | Ingredient SVGs, procedural fallbacks, optional PNG overrides, and the animated mountain-valley background |
 | `src/scenes/BrawlerScene.ts` | The brawler: keys and clicks, waves, camera, who hits whom, on-screen text |
 | `src/Fighter.ts`, `src/DuelScene.ts` | The original duel |
 | `src/main.ts` | Starts the game and sets the screen size |
@@ -61,7 +61,11 @@ Checks combat, leaderboard, spawn, art and override rules. The pure logic and ar
 
 ## Art overrides
 
-Optional PNGs in `public/assets/ingredients/` override the procedural art when their filenames match a roster ID, such as `paneer.png`; `<id>-icon.png` can provide a separate skewer/pickup icon. Optional `sky.png`, `buildings.png`, `stalls.png` and `floor.png` files in `public/assets/backgrounds/` replace the matching night-street layer. Missing files fall back silently to the built-in art.
+The bundled character art lives in `public/assets/ingredients/` as one SVG per roster ID. `public/assets/props/` contains the fencing sword and shoulder skewer, and `public/assets/ui/` contains the HUD/menu icons. Optional PNGs in `public/assets/ingredients/` override the matching character SVG; `<id>-icon.png` can provide a separate skewer/pickup icon. Selection falls back silently from PNG to SVG to procedural art.
+
+The four tileable valley layers are `sky_mountains.svg`, `mid_hills_trees.svg`, `river_bank.svg` and `road_floor.svg` in `public/assets/backgrounds/`. Matching PNGs with those same names override them. `bird.svg`, `cloud.svg` and `tandoor_stall.svg` in that folder provide the animated scenery art; missing files use procedural fallbacks. The former night-layer PNG names (`sky.png`, `buildings.png`, `stalls.png` and `floor.png`) are not used by the valley.
+
+Home, Character, Results and Leaderboard share the animated daylight valley. Menu screens use a subtle warm veil for text contrast; the tandoor stall remains on Home and along the brawler path.
 
 ## Build for submission
 

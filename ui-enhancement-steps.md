@@ -5,12 +5,12 @@ Remember: this project uses **Phaser 4 (`^4.3.0`)**—verify all Phaser 4 signat
 
 ---
 
-## 1. Fix Pixelation & Lock Crisp 16:9 HD Rendering
+## 1. Fix Pixelation & Lock Crisp 16:9 Full HD Rendering (1920 × 1080)
 The game currently looks pixelated and rough. Upgrade the rendering pipeline for crisp vector-quality visuals:
-- **16:9 HD Canvas:** Set the game resolution to **1080 × 1920** (16:9) with `Phaser.Scale.FIT` and `Phaser.Scale.CENTER_BOTH` so it fills widescreen displays cleanly without distortion.
-- **Anti-aliased Rendering:** Set `pixelArt: false`, `antialias: true`, and `roundPixels: false` (or crisp subpixel-safe positioning where needed) in the Phaser config.
-- **Sharp Text:** Render all Phaser text objects at high resolution (`resolution: Math.min(window.devicePixelRatio || 2, 2)`) using a clean, readable sans/display font stack (or bundled open-license font in `public/`).
-- **Scale & Bounds Update:** Audit `src/config.ts` and all scene layouts (`floorMinY`, `floorMaxY`, HUD margins, spawn X offsets, camera bounds) so everything adapts proportionally to `1280 × 720` with zero clipped UI or off-center menus.
+- **16:9 Full HD Canvas:** Set the game resolution to **1920 × 1080** (landscape 16:9) with `Phaser.Scale.FIT` and `Phaser.Scale.CENTER_BOTH` so it fills widescreen displays cleanly and scales down smoothly on smaller laptops.
+- **Anti-aliased Rendering:** Set `pixelArt: false`, `antialias: true`, and `roundPixels: false` in the Phaser config.
+- **Sharp Text:** Render all Phaser text objects at high resolution (`resolution: Math.min(window.devicePixelRatio || 2, 2)`) with proportionally sized fonts for 1080p (e.g., 28–36px HUD text, 64–84px titles).
+- **2× Scale & Gameplay Parity:** Because `1920 × 1080` is 2× the original `960 × 540` layout, scale all spatial constants in `src/config.ts` (`moveSpeed`, enemy speeds, `strikeReach`, `lungeReach`, `laneTolerance`, `floorMinY`/`floorMaxY`, spawn X offsets, off-screen margins, and character display scales) proportionally so combat timing and game feel remain identical—not slower or smaller. Update any affected unit tests in `rules.test.ts` to match.
 
 ---
 
@@ -39,7 +39,7 @@ Create 10 distinct, cute, expressive vector characters (`viewBox="0 0 128 160"`,
 - Ensure the player's **fencing sword** (front hand) and **big shoulder skewer** (back/shoulder) both flip cleanly when facing left or right.
 
 ### C. Serene Mountain-Valley Background Layers (`public/assets/backgrounds/`)
-Replace the night-street background with a **serene, vibrant daylight Himalayan/mountain-valley riverside barbecue** setting built from **horizontally seamless, tileable SVG parallax layers** (`viewBox="0 0 1280 720"`):
+Replace the night-street background with a **serene, vibrant daylight Himalayan/mountain-valley riverside barbecue** setting built from **horizontally seamless, tileable SVG parallax layers** (`viewBox="0 0 1920 1080"`):
 - `sky_mountains.svg` — warm sunlit golden-hour sky, soft drifting cloud shapes, distant misty mountain ridges.
 - `mid_hills_trees.svg` — lush pine-covered green mountain slopes and distant wooden bridge.
 - `river_bank.svg` — sparkling blue-teal mountain river with gentle whitewater curves and wildflower banks.
@@ -89,7 +89,7 @@ Replace the 3-letter arcade initials restriction with full custom player names:
 
 ## Execution Order (Do One Step at a Time & Stop for Review)
 To keep quality high and diffs clean, execute in **3 sequential passes**—run `npm run build` and `npm test`, summarize changes, and wait for my approval after each pass:
-1. **Pass 1 (HD 16:9 + 20-Char Name + Clean UI System):** Upgrade to crisp `1080 × 1920`, fix text/canvas anti-aliasing, update player name logic/UI/tests to 1–20 characters, and polish panels/HUD/CharacterScene/Leaderboard layout.
+1. **Pass 1 (HD 16:9 + 20-Char Name + Clean UI System):** Upgrade to crisp `1920 × 1080`, fix text/canvas anti-aliasing, update player name logic/UI/tests to 1–20 characters, and polish panels/HUD/CharacterScene/Leaderboard layout.
 2. **Pass 2 (Cute Character & Prop SVGs):** Write all 10 cute ingredient SVGs + `fencing_sword.svg` + `shoulder_skewer.svg` + UI icon SVGs, wire them in `BootScene` with clean fallback, and verify left/right flipping + skewer stacking.
 3. **Pass 3 (Serene Mountain-River Parallax & Animated Home Screen):** Write the seamless mountain/river/bird/tandoor SVGs, wire the animated `HomeScene` (clouds, birds, river shimmer, smoke, swaying flags) and scrolling 16:9 `BrawlerScene` parallax at steady 60 fps.
 

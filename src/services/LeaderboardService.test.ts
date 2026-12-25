@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyInitialsKey, IdleTimer } from './idle';
+import { applyNameKey, IdleTimer } from './idle';
 import {
   LEADERBOARD_KEY,
   LeaderboardService,
@@ -11,8 +11,8 @@ import {
   type StorageLike,
 } from './LeaderboardService';
 
-function entry(initials: string, score: number, avgReactionMs: number | null = 300): ScoreEntry {
-  return { initials, score, avgReactionMs, maxStreak: 0, ingredientId: 'paneer' };
+function entry(name: string, score: number, avgReactionMs: number | null = 300): ScoreEntry {
+  return { name, score, avgReactionMs, maxStreak: 0, ingredientId: 'paneer' };
 }
 
 class FakeStorage implements StorageLike {
@@ -36,7 +36,7 @@ class BrokenStorage implements StorageLike {
 
 describe('sortEntries', () => {
   it('puts the higher score first', () => {
-    expect(sortEntries([entry('AAA', 3), entry('BBB', 9), entry('CCC', 5)]).map((e) => e.initials)).toEqual([
+    expect(sortEntries([entry('AAA', 3), entry('BBB', 9), entry('CCC', 5)]).map((e) => e.name)).toEqual([
       'BBB',
       'CCC',
       'AAA',
@@ -45,18 +45,18 @@ describe('sortEntries', () => {
 
   it('breaks a tie with the faster average reaction time', () => {
     const sorted = sortEntries([entry('SLO', 5, 400), entry('FAS', 5, 180)]);
-    expect(sorted.map((e) => e.initials)).toEqual(['FAS', 'SLO']);
+    expect(sorted.map((e) => e.name)).toEqual(['FAS', 'SLO']);
   });
 
   it('ranks a player who never parried below a tied player who did', () => {
     const sorted = sortEntries([entry('NOP', 5, null), entry('PAR', 5, 900)]);
-    expect(sorted.map((e) => e.initials)).toEqual(['PAR', 'NOP']);
+    expect(sorted.map((e) => e.name)).toEqual(['PAR', 'NOP']);
   });
 
   it('keeps the earlier entry first on a full tie, and does not change the input', () => {
     const input = [entry('ONE', 5, 300), entry('TWO', 5, 300)];
-    expect(sortEntries(input).map((e) => e.initials)).toEqual(['ONE', 'TWO']);
-    expect(input[0].initials).toBe('ONE');
+    expect(sortEntries(input).map((e) => e.name)).toEqual(['ONE', 'TWO']);
+    expect(input[0].name).toBe('ONE');
   });
 });
 
@@ -68,8 +68,27 @@ describe('parseEntries', () => {
   });
 
   it('drops malformed entries and keeps the good ones', () => {
-    const raw = JSON.stringify([entry('GOO', 4), { initials: 'bad', score: 9 }, { initials: 'XYZ', score: 'x' }, null]);
-    expect(parseEntries(raw).map((e) => e.initials)).toEqual(['GOO']);
+    const raw = JSON.stringify([
+      entry('GOO', 4),
+      { name: 'bad!', score: 9 },
+      { name: '   ', score: 9 },
+      { name: 'x'.repeat(21), score: 9 },
+      { name: 'XYZ', score: 'x' },
+      null,
+    ]);
+    expect(parseEntries(raw).map((e) => e.name)).toEqual(['GOO']);
+  });
+
+  it('keeps long names and the typed capitals', () => {
+    const raw = JSON.stringify([entry('Mr Skewer-Master_01', 4), entry('ABCDEFGHIJKLMNOPQRST', 3)]);
+    expect(parseEntries(raw).map((e) => e.name)).toEqual(['Mr Skewer-Master_01', 'ABCDEFGHIJKLMNOPQRST']);
+  });
+
+  it('still reads scores saved with the old 3-letter initials field', () => {
+    const raw = JSON.stringify([{ initials: 'OLD', score: 6, avgReactionMs: 250, maxStreak: 2, ingredientId: 'paneer' }]);
+    expect(parseEntries(raw)).toEqual([
+      { name: 'OLD', score: 6, avgReactionMs: 250, maxStreak: 2, ingredientId: 'paneer' },
+    ]);
   });
 });
 
@@ -94,7 +113,7 @@ describe('LeaderboardService with working storage', () => {
     board.add(entry('BBB', 8));
 
     const reloaded = new LeaderboardService(storage).load();
-    expect(reloaded.map((e) => e.initials)).toEqual(['BBB', 'AAA']);
+    expect(reloaded.map((e) => e.name)).toEqual(['BBB', 'AAA']);
     expect(storage.data.has(LEADERBOARD_KEY)).toBe(true);
     expect(board.isInMemory).toBe(false);
   });
@@ -129,7 +148,7 @@ describe('LeaderboardService when storage is blocked', () => {
     expect(board.load()).toEqual([]);
     board.add(entry('AAA', 4));
     board.add(entry('BBB', 6));
-    expect(board.load().map((e) => e.initials)).toEqual(['BBB', 'AAA']);
+    expect(board.load().map((e) => e.name)).toEqual(['BBB', 'AAA']);
     expect(board.isInMemory).toBe(true);
   });
 
@@ -153,7 +172,7 @@ describe('LeaderboardService when storage is blocked', () => {
     board.add(entry('AAA', 2));
     storage.fail = true;
     board.add(entry('BBB', 7));
-    expect(board.load().map((e) => e.initials)).toEqual(['BBB', 'AAA']);
+    expect(board.load().map((e) => e.name)).toEqual(['BBB', 'AAA']);
   });
 });
 
@@ -213,19 +232,26 @@ describe('IdleTimer', () => {
   });
 });
 
-describe('applyInitialsKey', () => {
-  it('types capital letters up to three', () => {
+describe('applyNameKey', () => {
+  it('types letters, digits, spaces, hyphens and underscores as typed', () => {
     let text = '';
-    for (const key of ['a', 'B', 'c', 'd']) text = applyInitialsKey(text, key);
-    expect(text).toBe('ABC');
+    for (const key of ['M', 'r', ' ', 'B', 'b', 'Q', '-', '2', '_', 'x']) text = applyNameKey(text, key);
+    expect(text).toBe('Mr BbQ-2_x');
   });
 
-  it('ignores digits, symbols and named keys', () => {
-    for (const key of ['1', ' ', 'Enter', 'Shift', '-', 'é']) expect(applyInitialsKey('A', key)).toBe('A');
+  it('stops at 20 characters', () => {
+    let text = '';
+    for (let i = 0; i < 30; i++) text = applyNameKey(text, 'a');
+    expect(text).toHaveLength(20);
   });
 
-  it('backspace removes the last letter and is safe when empty', () => {
-    expect(applyInitialsKey('AB', 'Backspace')).toBe('A');
-    expect(applyInitialsKey('', 'Backspace')).toBe('');
+  it('ignores symbols, named keys and a leading space', () => {
+    for (const key of ['!', 'Enter', 'Shift', '.', 'é']) expect(applyNameKey('A', key)).toBe('A');
+    expect(applyNameKey('', ' ')).toBe('');
+  });
+
+  it('backspace removes the last character and is safe when empty', () => {
+    expect(applyNameKey('Ab', 'Backspace')).toBe('A');
+    expect(applyNameKey('', 'Backspace')).toBe('');
   });
 });
