@@ -1,7 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="160" height="48" viewBox="0 0 160 48">
-  <defs><linearGradient id="blade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffefa"/><stop offset=".48" stop-color="#cad6dc"/><stop offset="1" stop-color="#879aa4"/></linearGradient></defs>
-  <path d="M14 24 149 8l-10 16 10 16L14 26Z" fill="url(#blade)" stroke="#4a2a1a" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M25 23 140 10" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
-  <path d="M20 13v23" stroke="#d5a548" stroke-width="7" stroke-linecap="round"/><path d="M8 16h13v16H8q-5-8 0-16Z" fill="#8b592d" stroke="#4a2a1a" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M5 24H2" stroke="#4a2a1a" stroke-width="4" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="56" viewBox="0 0 180 56">
+  <defs>
+    <linearGradient id="foil-top" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e5eef4"/>
+      <stop offset="0.55" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dbe7ee"/>
+    </linearGradient>
+    <linearGradient id="foil-bot" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#96aab8"/>
+      <stop offset="1" stop-color="#6c8090"/>
+    </linearGradient>
+    <linearGradient id="bell-guard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe799"/>
+      <stop offset="0.5" stop-color="#e0a93b"/>
+      <stop offset="1" stop-color="#9e661d"/>
+    </linearGradient>
+    <linearGradient id="hilt-grip" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8b4d2b"/>
+      <stop offset="1" stop-color="#4e2613"/>
+    </linearGradient>
+  </defs>
+  <path d="M12 28C10 13 24 8 40 10" fill="none" stroke="#c8922f" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M12 28C10 13 24 8 40 10" fill="none" stroke="#4a2a1a" stroke-width="7.5" stroke-linecap="round" opacity="0.22"/>
+  <path d="M44 23L174 28L44 33Z" fill="url(#foil-bot)" stroke="#4a2a1a" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M44 23L174 28L44 28Z" fill="url(#foil-top)"/>
+  <path d="M48 26.5L158 28" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+  <rect x="13" y="23" width="24" height="10" rx="4" fill="url(#hilt-grip)" stroke="#4a2a1a" stroke-width="3.5"/>
+  <path d="M19 24V32M25 24V32M31 24V32" stroke="#d59c44" stroke-width="1.8" opacity="0.8"/>
+  <circle cx="10" cy="28" r="6" fill="url(#bell-guard)" stroke="#4a2a1a" stroke-width="3.5"/>
+  <path d="M37 10C48 11 52 19 52 28C52 37 48 45 37 46C34 40 34 16 37 10Z" fill="url(#bell-guard)" stroke="#4a2a1a" stroke-width="3.8" stroke-linejoin="round"/>
+  <path d="M41 14C46 16 48 21 48 27" fill="none" stroke="#fff7d1" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
 </svg>

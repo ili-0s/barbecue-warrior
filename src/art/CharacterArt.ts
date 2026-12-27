@@ -12,16 +12,16 @@ export interface FaceData {
 }
 
 const FACE_DATA: Readonly<Record<string, FaceData>> = {
-  paneer: { leftEye: { x: 71, y: 79 }, rightEye: { x: 87, y: 79 }, eyeLidColour: 0xf5e6c8 },
-  capsicum: { leftEye: { x: 71, y: 75 }, rightEye: { x: 87, y: 75 }, eyeLidColour: 0x3f9b45 },
-  onion: { leftEye: { x: 71, y: 74 }, rightEye: { x: 87, y: 74 }, eyeLidColour: 0xb565a7 },
-  tomato: { leftEye: { x: 71, y: 78 }, rightEye: { x: 87, y: 78 }, eyeLidColour: 0xe5433a },
-  chicken_tikka: { leftEye: { x: 71, y: 79 }, rightEye: { x: 87, y: 79 }, eyeLidColour: 0xd9622b },
-  mushroom: { leftEye: { x: 71, y: 85 }, rightEye: { x: 87, y: 85 }, eyeLidColour: 0xd8c7b0 },
-  seekh_kebab: { leftEye: { x: 71, y: 75 }, rightEye: { x: 87, y: 75 }, eyeLidColour: 0x8a5230 },
-  tandoori_prawn: { leftEye: { x: 71, y: 79 }, rightEye: { x: 87, y: 79 }, eyeLidColour: 0xf08a5d },
-  fish_tikka: { leftEye: { x: 71, y: 79 }, rightEye: { x: 87, y: 79 }, eyeLidColour: 0xf2b27a },
-  green_chilli: { leftEye: { x: 71, y: 74 }, rightEye: { x: 87, y: 74 }, eyeLidColour: 0x1f7a2e },
+  paneer: { leftEye: { x: 61, y: 88 }, rightEye: { x: 81, y: 88 }, eyeLidColour: 0xf5e6c8 },
+  capsicum: { leftEye: { x: 60, y: 88 }, rightEye: { x: 80, y: 88 }, eyeLidColour: 0x3da842 },
+  onion: { leftEye: { x: 60, y: 96 }, rightEye: { x: 78, y: 96 }, eyeLidColour: 0xbd62a9 },
+  tomato: { leftEye: { x: 60, y: 94 }, rightEye: { x: 80, y: 94 }, eyeLidColour: 0xea3d33 },
+  chicken_tikka: { leftEye: { x: 61, y: 88 }, rightEye: { x: 81, y: 88 }, eyeLidColour: 0xd95326 },
+  mushroom: { leftEye: { x: 60, y: 74 }, rightEye: { x: 80, y: 74 }, eyeLidColour: 0xd9c2a3 },
+  seekh_kebab: { leftEye: { x: 59, y: 76 }, rightEye: { x: 75, y: 76 }, eyeLidColour: 0x9e5a2f },
+  tandoori_prawn: { leftEye: { x: 66, y: 72 }, rightEye: { x: 84, y: 72 }, eyeLidColour: 0xf27a46 },
+  fish_tikka: { leftEye: { x: 60, y: 90 }, rightEye: { x: 80, y: 90 }, eyeLidColour: 0xf2a866 },
+  green_chilli: { leftEye: { x: 60, y: 78 }, rightEye: { x: 74, y: 78 }, eyeLidColour: 0x1f8c30 },
 };
 
 export interface PropLayout {
@@ -32,8 +32,8 @@ export interface PropLayout {
 }
 
 export const PROP_LAYOUT: Readonly<Record<'fencing_sword' | 'shoulder_skewer', PropLayout>> = {
-  fencing_sword: { width: 128, height: 40, originX: 14 / 160, originY: 0.5 },
-  shoulder_skewer: { width: 130, height: 24, originX: 8 / 160, originY: 0.5 },
+  fencing_sword: { width: 112, height: 35, originX: 26 / 180, originY: 0.5 },
+  shoulder_skewer: { width: 138, height: 28, originX: 18 / 180, originY: 0.5 },
 };
 
 export function faceData(id: string): FaceData | null {

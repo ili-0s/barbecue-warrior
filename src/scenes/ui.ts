@@ -4,6 +4,7 @@ import { IdleTimer } from '../services/idle';
 import { LeaderboardService } from '../services/LeaderboardService';
 import { SoundFX } from '../audio/SoundFX';
 import { Valley } from '../art/Valley';
+import { viewportOffset } from '../art/valleyLayout';
 
 export const SCREEN = { width: CANVAS.width, height: CANVAS.height };
 
@@ -47,16 +48,35 @@ export function getSfx(scene: Phaser.Scene): SoundFX {
   return sfx;
 }
 
+export function centerCameraOnDesign(scene: Phaser.Scene): void {
+  const apply = () => {
+    const viewW = scene.scale.width || SCREEN.width;
+    const viewH = scene.scale.height || SCREEN.height;
+    const { extraX, extraY } = viewportOffset(viewW, viewH, SCREEN.width, SCREEN.height);
+    scene.cameras.main.setScroll(-extraX, -extraY);
+  };
+  apply();
+  scene.scale.on('resize', apply);
+  scene.events.once('shutdown', () => scene.scale.off('resize', apply));
+}
+
 export function addValleyBackdrop(scene: Phaser.Scene): Valley {
+  centerCameraOnDesign(scene);
   const valley = new Valley(scene, 'menu');
-  scene.add
-    .rectangle(SCREEN.width / 2, SCREEN.height / 2, SCREEN.width, SCREEN.height, ART.menu.veilColour, ART.menu.veilAlpha)
+  const veil = scene.add
+    .rectangle(0, 0, scene.scale.width || SCREEN.width, scene.scale.height || SCREEN.height, ART.menu.veilColour, ART.menu.veilAlpha)
+    .setOrigin(0)
     .setScrollFactor(0)
     .setDepth(-1000);
 
+  const resize = () => veil.setSize(scene.scale.width || SCREEN.width, scene.scale.height || SCREEN.height);
   const update = (_time: number, delta: number) => valley.update(0, Math.min(delta, 50));
+  scene.scale.on('resize', resize);
   scene.events.on('update', update);
-  scene.events.once('shutdown', () => scene.events.off('update', update));
+  scene.events.once('shutdown', () => {
+    scene.scale.off('resize', resize);
+    scene.events.off('update', update);
+  });
   return valley;
 }
 

@@ -1,13 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#81d8f4"/><stop offset=".62" stop-color="#c4e7d0"/><stop offset="1" stop-color="#f9d49a"/></linearGradient>
-    <linearGradient id="peak" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#839bab"/><stop offset="1" stop-color="#b3b3a2"/></linearGradient>
-    <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff8e8"/><stop offset="1" stop-color="#dce7df"/></linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5bbbe8"/>
+      <stop offset="0.34" stop-color="#8cdaf0"/>
+      <stop offset="0.62" stop-color="#d7f2dc"/>
+      <stop offset="1" stop-color="#fde3b0"/>
+    </linearGradient>
+    <radialGradient id="sun-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fffce0" stop-opacity="0.95"/>
+      <stop offset="0.45" stop-color="#ffe79e" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#ffd578" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="far-mtn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9cb9cf"/>
+      <stop offset="1" stop-color="#c8ddd8"/>
+    </linearGradient>
+    <linearGradient id="mtn-shadow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6b8ca6"/>
+      <stop offset="1" stop-color="#8faec0"/>
+    </linearGradient>
+    <linearGradient id="mtn-lit" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9bb6c7"/>
+      <stop offset="1" stop-color="#bdd1cc"/>
+    </linearGradient>
+    <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff4d8" stop-opacity="0"/>
+      <stop offset="0.6" stop-color="#fff4d8" stop-opacity="0.58"/>
+      <stop offset="1" stop-color="#e5f2d4" stop-opacity="0.88"/>
+    </linearGradient>
   </defs>
   <rect width="1920" height="1080" fill="url(#sky)"/>
-  <circle cx="1510" cy="182" r="78" fill="#fff2bd" opacity=".92"/>
-  <circle cx="1510" cy="182" r="102" fill="#fff4c9" opacity=".18"/>
-  <path d="M0 528 116 405 206 467 354 315 496 490 620 369 752 515 885 354 1034 503 1174 382 1320 520 1456 350 1590 490 1732 366 1920 528V760H0Z" fill="url(#peak)"/>
-  <path d="m300 370 54-55 54 67-35-16-19 18-21-19-20 18ZM832 405l53-51 49 69-34-17-16 20-21-20-18 17Zm600-53 24-2 53 73-36-17-18 20-22-20-18 16Z" fill="url(#snow)"/>
-  <path d="M0 528 116 405 206 467 354 315 496 490 620 369 752 515 885 354 1034 503 1174 382 1320 520 1456 350 1590 490 1732 366 1920 528V1080H0Z" fill="#93aa94" opacity=".4"/>
+  <circle cx="1630" cy="158" r="190" fill="url(#sun-glow)"/>
+  <circle cx="1630" cy="158" r="68" fill="#fff7cc"/>
+  <circle cx="1630" cy="158" r="56" fill="#fffce3"/>
+  <path d="M0 365L130 295L270 330L430 238L585 315L740 260L910 325L1085 224L1255 310L1410 250L1585 318L1750 275L1920 365V520H0Z" fill="url(#far-mtn)"/>
+  <path d="M-65 455L185 248L184.4 455Z" fill="url(#mtn-shadow)"/><path d="M185 248L425 455L184.4 455Z" fill="url(#mtn-lit)"/><path d="M185 248L95 322.5L140 310.5L191 336.5Z" fill="#dcebf7"/><path d="M185 248L191 336.5L223.4 312.5L271.4 322.5Z" fill="#fffdf6"/><path d="M1855 455L2105 248L2104.4 455Z" fill="url(#mtn-shadow)"/><path d="M2105 248L2345 455L2104.4 455Z" fill="url(#mtn-lit)"/><path d="M2105 248L2015 322.5L2060 310.5L2111 336.5Z" fill="#dcebf7"/><path d="M2105 248L2111 336.5L2143.4 312.5L2191.4 322.5Z" fill="#fffdf6"/><path d="M255 455L545 214L544.1 455Z" fill="url(#mtn-shadow)"/><path d="M545 214L820 455L544.1 455Z" fill="url(#mtn-lit)"/><path d="M545 214L440.6 300.8L492.8 288.8L551 314.8Z" fill="#dcebf7"/><path d="M545 214L551 314.8L589 290.8L644 300.8Z" fill="#fffdf6"/><path d="M700 455L965 244L964.4 455Z" fill="url(#mtn-shadow)"/><path d="M965 244L1220 455L964.4 455Z" fill="url(#mtn-lit)"/><path d="M965 244L869.6 320L917.3 308L971 334Z" fill="#dcebf7"/><path d="M965 244L971 334L1005.8 310L1056.8 320Z" fill="#fffdf6"/><path d="M1035 455L1335 205L1334.4 455Z" fill="url(#mtn-shadow)"/><path d="M1335 205L1625 455L1334.4 455Z" fill="url(#mtn-lit)"/><path d="M1335 205L1227 295L1281 283L1341 309Z" fill="#dcebf7"/><path d="M1335 205L1341 309L1381.4 285L1439.4 295Z" fill="#fffdf6"/><path d="M1465 455L1735 235L1734.4 455Z" fill="url(#mtn-shadow)"/><path d="M1735 235L1995 455L1734.4 455Z" fill="url(#mtn-lit)"/><path d="M1735 235L1637.8 314.2L1686.4 302.2L1741 328.2Z" fill="#dcebf7"/><path d="M1735 235L1741 328.2L1776.6 304.2L1828.6 314.2Z" fill="#fffdf6"/><path d="M-455 455L-185 235L-185.6 455Z" fill="url(#mtn-shadow)"/><path d="M-185 235L75 455L-185.6 455Z" fill="url(#mtn-lit)"/><path d="M-185 235L-282.2 314.2L-233.6 302.2L-179 328.2Z" fill="#dcebf7"/><path d="M-185 235L-179 328.2L-143.4 304.2L-91.4 314.2Z" fill="#fffdf6"/>
+  <path d="M0 375Q240 352 480 375T960 375T1440 375T1920 375V490H0Z" fill="url(#mist)"/>
 </svg>

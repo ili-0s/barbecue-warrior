@@ -185,12 +185,32 @@ export const FEEL = {
 };
 
 export const ART = {
-  menu: { veilColour: 0x392b35, veilAlpha: 0.16 },
+  menu: { veilColour: 0x392b35, veilAlpha: 0.14 },
   parallax: { sky_mountains: 0, mid_hills_trees: 0.12, river_bank: 0.42, road_floor: 1 },
-  clouds: { poolSize: 5, driftPxPerSecond: 12, parallax: 0.08, yMin: 95, yStep: 86, width: 240, height: 100, bobPeriodMs: 1300, bobAmplitudePx: 7 },
-  birds: { poolSize: 3, driftPxPerSecond: 74, parallax: 0.04, flapPeriodMs: 280, yMin: 180, yStep: 68, frameWidth: 64, frameHeight: 48, bobPeriodMs: 370, bobAmplitudePx: 8 },
-  shimmer: { poolSize: 18, spawnEveryMs: 150, lifetimeMs: 1150, lifetimeMinScale: 0.75, lifetimeVariance: 0.5, speedPxPerSecond: 44, speedMinScale: 0.6, speedVariance: 0.8, rotationJitter: 0.08, maxAlpha: 0.72, yMin: 440, yMax: 690 },
-  stall: { width: 560, height: 440, baseY: 820, homeX: 1540, firstX: 150, everyPx: 3600, mouthX: 12, mouthY: 135, particleSpreadPx: 12, flagCount: 6, flagSwayDeg: 8, flagPeriodMs: 1500, flagBobPx: 4, lanternCount: 2, lanternPulseMs: 1200, lanternBaseAlpha: 0.55, lanternAlphaPulse: 0.2 },
+  clouds: { poolSize: 5, driftPxPerSecond: 12, parallax: 0.08, yMin: 72, yStep: 56, width: 240, height: 100, bobPeriodMs: 1300, bobAmplitudePx: 7 },
+  birds: { poolSize: 3, driftPxPerSecond: 74, parallax: 0.04, flapPeriodMs: 280, yMin: 124, yStep: 54, frameWidth: 64, frameHeight: 48, bobPeriodMs: 370, bobAmplitudePx: 8 },
+  shimmer: { poolSize: 18, spawnEveryMs: 150, lifetimeMs: 1150, lifetimeMinScale: 0.75, lifetimeVariance: 0.5, speedPxPerSecond: 44, speedMinScale: 0.6, speedVariance: 0.8, rotationJitter: 0.06, maxAlpha: 0.68, yMin: 548, yMax: 632 },
+  stall: {
+    width: 560,
+    height: 440,
+    baseY: 508, // roadside verge along the top curb of the walkable floor
+    homeY: 590, // hero landmark position on the Home screen
+    homeX: 1620,
+    firstX: 340,
+    everyPx: 3600,
+    mouthX: 0, // centre of the open clay tandoor mouth inside tandoor_stall.svg
+    mouthY: 76,
+    particleSpreadPx: 14,
+    flagCount: 7,
+    flagSwayDeg: 7,
+    flagPeriodMs: 1500,
+    flagBobPx: 2.5,
+    lanternOffsetX: 216,
+    lanternOffsetY: -24,
+    lanternPulseMs: 1200,
+    lanternBaseAlpha: 0.55,
+    lanternAlphaPulse: 0.22,
+  },
   embers: {
     poolSize: 22,
     spawnEveryMs: 170,

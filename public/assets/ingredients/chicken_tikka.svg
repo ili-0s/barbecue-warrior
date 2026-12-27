@@ -1,10 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="160" viewBox="0 0 128 160">
-  <defs><linearGradient id="tikka" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#ffb461"/><stop offset=".45" stop-color="#e87536"/><stop offset="1" stop-color="#a53c20"/></linearGradient></defs>
-  <path d="M53 136v11m24-11v11" stroke="#4a2a1a" stroke-width="6" stroke-linecap="round"/><ellipse cx="52" cy="147" rx="10" ry="5" fill="#6c3825"/><ellipse cx="76" cy="147" rx="10" ry="5" fill="#6c3825"/>
-  <path d="M37 53q8-16 22-9 10-13 23-4 18-4 23 14 16 7 11 24 12 14-2 27 2 18-17 24-10 12-27 5-14 13-27 3-18 5-25-12-17-9-8-27-10-16 4-28-2-12 11-17 0Z" fill="url(#tikka)" stroke="#4a2a1a" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M43 69q9 7 18 0m18 40q9 7 17 0m-16-47q8 6 16 0" fill="none" stroke="#6e2d1b" stroke-width="6" stroke-linecap="round"/><path d="M38 61 48 53m43 61 12-8m-7-42 10-7" stroke="#ffc47c" stroke-width="4" stroke-linecap="round"/>
-  <path d="M40 60q8-8 15-4" fill="none" stroke="#fff0c8" stroke-width="4" stroke-linecap="round" opacity=".75"/>
-  <ellipse cx="63" cy="85" rx="7" ry="4" fill="#ffaaa0" opacity=".8"/><ellipse cx="101" cy="85" rx="7" ry="4" fill="#ffaaa0" opacity=".8"/>
-  <ellipse id="eye-left" cx="71" cy="79" rx="5" ry="7" fill="#fffdf5" stroke="#4a2a1a" stroke-width="2"/><ellipse id="eye-right" cx="87" cy="79" rx="5" ry="7" fill="#fffdf5" stroke="#4a2a1a" stroke-width="2"/>
-  <circle cx="73" cy="81" r="2.6" fill="#302017"/><circle cx="89" cy="81" r="2.6" fill="#302017"/><path d="M77 93q4 5 8 0" fill="none" stroke="#4a2a1a" stroke-width="3" stroke-linecap="round"/>
+  <defs>
+    <radialGradient id="tikka-body" cx="38%" cy="34%" r="70%">
+      <stop offset="0" stop-color="#ff984f"/>
+      <stop offset="0.55" stop-color="#d95326"/>
+      <stop offset="1" stop-color="#8c2612"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="50" cy="147" rx="10" ry="5" fill="#704228" stroke="#4a2a1a" stroke-width="3.5"/>
+  <ellipse cx="78" cy="147" rx="10" ry="5" fill="#704228" stroke="#4a2a1a" stroke-width="3.5"/>
+  <path d="M24 72C22 54 34 42 52 43C64 38 82 39 94 49C106 58 108 75 104 95C108 114 98 134 82 141C68 146 50 144 37 137C24 129 20 110 25 93C21 86 22 79 24 72Z" fill="url(#tikka-body)" stroke="#4a2a1a" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M35 50C44 45 55 46 64 51" fill="none" stroke="#5b1e0e" stroke-width="6.5" stroke-linecap="round" opacity="0.65"/>
+  <path d="M84 51C93 56 99 65 100 75" fill="none" stroke="#5b1e0e" stroke-width="6" stroke-linecap="round" opacity="0.6"/>
+  <path d="M31 116C36 127 46 134 59 136" fill="none" stroke="#5b1e0e" stroke-width="6" stroke-linecap="round" opacity="0.6"/>
+  <path d="M32 68L48 56M30 88L45 76M84 122L97 110" fill="none" stroke="#4a190a" stroke-width="5" stroke-linecap="round" opacity="0.72"/>
+  <path d="M40 60C35 70 34 82 37 92" fill="none" stroke="#ffd29d" stroke-width="5" stroke-linecap="round" opacity="0.62"/>
+  <circle cx="48" cy="124" r="2.6" fill="#4f9937" opacity="0.85"/>
+  <circle cx="88" cy="66" r="2.4" fill="#4f9937" opacity="0.85"/>
+  <ellipse cx="51" cy="98" rx="6.5" ry="4" fill="#ff9ca6" opacity="0.65"/>
+  <ellipse cx="91" cy="98" rx="6.5" ry="4" fill="#ff9ca6" opacity="0.65"/>
+  <ellipse id="eye-left" cx="61" cy="88" rx="5" ry="6.2" fill="#2c1810"/>
+  <ellipse id="eye-right" cx="81" cy="88" rx="5" ry="6.2" fill="#2c1810"/>
+  <circle cx="59.5" cy="85.8" r="2.1" fill="#ffffff"/>
+  <circle cx="62.5" cy="90.2" r="1" fill="#ffffff"/>
+  <circle cx="79.5" cy="85.8" r="2.1" fill="#ffffff"/>
+  <circle cx="82.5" cy="90.2" r="1" fill="#ffffff"/>
+  <path d="M66 99Q71 105 76 99" fill="none" stroke="#4a2a1a" stroke-width="3.5" stroke-linecap="round"/>
 </svg>

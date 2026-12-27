@@ -20,7 +20,7 @@ import {
 const COLUMNS = 5;
 const CARD = { width: 220, height: 250, gapX: 20, gapY: 24, left: 70, top: 190 };
 // The fighter stands a little left of the panel centre, so its sword (out front) stays inside the panel.
-const PREVIEW = { x: 1560, y: 490, width: 580, height: 640, fighterX: 1505, feetY: 740, scale: 2.3 };
+const PREVIEW = { x: 1560, y: 490, width: 580, height: 640, fighterX: 1520, feetY: 735, scale: 2.2 };
 
 // Pick any of the 10 ingredients. The choice is cosmetic: everyone has the same stats.
 export class CharacterScene extends Phaser.Scene {
@@ -77,11 +77,11 @@ export class CharacterScene extends Phaser.Scene {
 
     this.input.keyboard!.on('keydown', (event: KeyboardEvent) => this.onKey(event.key));
     this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
-      const index = this.cardAt(pointer.x, pointer.y);
+      const index = this.cardAt(pointer.worldX, pointer.worldY);
       if (index !== null && index !== this.selected) this.select(index);
     });
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
-      const index = this.cardAt(pointer.x, pointer.y);
+      const index = this.cardAt(pointer.worldX, pointer.worldY);
       if (index === null) return;
       this.select(index);
       this.confirm();

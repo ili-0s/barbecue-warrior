@@ -10,9 +10,10 @@ import { BrawlerFighter, type BrawlerState } from '../entities/BrawlerFighter';
 import { FloatingTextPool } from '../entities/FloatingText';
 import { IngredientPickup } from '../entities/IngredientPickup';
 import type { SoundFX } from '../audio/SoundFX';
-import { CREAM, FONT, GOLD, MUTED, SIZE, drawPanel, getSfx } from './ui';
+import { CREAM, FONT, GOLD, SIZE, drawPanel, getSfx } from './ui';
 import { IdleTimer } from '../services/idle';
 import { Valley } from '../art/Valley';
+import { viewportOffset } from '../art/valleyLayout';
 import {
   UI_ARROW,
   UI_HEART,
@@ -117,6 +118,8 @@ export class BrawlerScene extends Phaser.Scene {
   private specialBadge: Phaser.GameObjects.Image | null = null;
   private goArrow!: Phaser.GameObjects.Container;
   private message!: Phaser.GameObjects.Text;
+  private hudRoot!: Phaser.GameObjects.Container;
+  private overlayRoot!: Phaser.GameObjects.Container;
   private overlayShade!: Phaser.GameObjects.Rectangle;
   private overlayPanel!: Phaser.GameObjects.Graphics;
   private overlayTitle!: Phaser.GameObjects.Text;
@@ -153,6 +156,9 @@ export class BrawlerScene extends Phaser.Scene {
     this.floaters = new FloatingTextPool(this, FLOAT_DEPTH);
     this.sfx = getSfx(this);
 
+    const { extraX, extraY } = this.viewOffset();
+    this.cameras.main.setScroll(-extraX, -extraY);
+
     this.tokens = new AttackTokenManager(BRAWLER.maxAttackers, BRAWLER.attackGapMs);
     const startY = (BRAWLER.floorMinY + BRAWLER.floorMaxY) / 2;
     this.player = new BrawlerFighter(this, BRAWLER.playerStartX, startY, this.playerDef.look, {
@@ -163,6 +169,11 @@ export class BrawlerScene extends Phaser.Scene {
     });
 
     this.buildHud();
+    this.applyViewportLayout();
+    const onResize = () => this.applyViewportLayout();
+    this.scale.on('resize', onResize);
+    this.events.once('shutdown', () => this.scale.off('resize', onResize));
+
     this.bindInput();
     this.lastSpawnX = this.player.x;
     this.spawnWave();
@@ -305,8 +316,9 @@ export class BrawlerScene extends Phaser.Scene {
     }
 
     // Stay on the floor band, and on screen: the left edge never lets you back out.
+    const viewW = this.scale.width || BRAWLER.viewWidth;
     const minX = camera.scrollX + BRAWLER.leftMargin;
-    const maxX = camera.scrollX + BRAWLER.viewWidth - BRAWLER.rightMargin;
+    const maxX = camera.scrollX + viewW - BRAWLER.rightMargin;
     player.x = Phaser.Math.Clamp(player.x, minX, maxX);
     player.y = Phaser.Math.Clamp(player.y, BRAWLER.floorMinY, BRAWLER.floorMaxY);
   }
@@ -415,13 +427,14 @@ export class BrawlerScene extends Phaser.Scene {
 
   private updateEnemies(dt: number) {
     const camera = this.cameras.main;
+    const viewW = this.scale.width || BRAWLER.viewWidth;
     const world: BrainWorld = {
       nowMs: this.elapsedMs,
       difficulty: waveDifficulty(this.elapsedMs, BRAWLER.roundDurationMs),
       target: this.player,
       bounds: {
         minX: camera.scrollX + BRAWLER.enemyLeftPadPx,
-        maxX: camera.scrollX + BRAWLER.viewWidth + BRAWLER.enemyRightRunPx,
+        maxX: camera.scrollX + viewW + BRAWLER.enemyRightRunPx,
         minY: BRAWLER.floorMinY,
         maxY: BRAWLER.floorMaxY,
       },
@@ -564,9 +577,10 @@ export class BrawlerScene extends Phaser.Scene {
   // edge, so running right can never leave the alive cap full of stragglers.
   private recycleStragglers() {
     const camera = this.cameras.main;
+    const viewW = this.scale.width || BRAWLER.viewWidth;
     for (const enemy of this.enemies) {
       if (!isBehindCamera(enemy.fighter.x, camera.scrollX, BRAWLER.offscreenMarginPx)) continue;
-      enemy.fighter.x = recycleX(camera.scrollX, BRAWLER.viewWidth, BRAWLER.spawnAheadPx);
+      enemy.fighter.x = recycleX(camera.scrollX, viewW, BRAWLER.spawnAheadPx);
       enemy.fighter.y = Phaser.Math.Between(BRAWLER.floorMinY, BRAWLER.floorMaxY);
       enemy.brain.reset();
     }
@@ -581,7 +595,8 @@ export class BrawlerScene extends Phaser.Scene {
     const pool = spawnPool(difficulty, this.playerDef.id);
     const wanted = Phaser.Math.Between(BRAWLER.waveSize.min, BRAWLER.waveSize.max);
     const count = spawnCount(wanted, this.enemies.length, BRAWLER.maxAliveEnemies);
-    const edgeX = this.cameras.main.scrollX + BRAWLER.viewWidth + BRAWLER.spawnAheadPx;
+    const viewW = this.scale.width || BRAWLER.viewWidth;
+    const edgeX = this.cameras.main.scrollX + viewW + BRAWLER.spawnAheadPx;
 
     for (let i = 0; i < count; i++) {
       const def = Phaser.Utils.Array.GetRandom(pool);
@@ -630,24 +645,42 @@ export class BrawlerScene extends Phaser.Scene {
   // The camera only ever moves right, easing toward the player.
   private updateCamera(dt: number) {
     const camera = this.cameras.main;
-    const goal = Math.max(camera.scrollX, this.player.x - BRAWLER.cameraAnchorX);
+    const { extraX } = this.viewOffset();
+    const goal = Math.max(camera.scrollX, this.player.x - (BRAWLER.cameraAnchorX + extraX));
     const ease = 1 - Math.exp((-BRAWLER.cameraFollowRate * dt) / 1000);
     camera.scrollX += (goal - camera.scrollX) * ease;
+  }
+
+  private viewOffset() {
+    return viewportOffset(
+      this.scale.width || BRAWLER.viewWidth,
+      this.scale.height || BRAWLER.viewHeight,
+      BRAWLER.viewWidth,
+      BRAWLER.viewHeight,
+    );
+  }
+
+  private applyViewportLayout() {
+    const { extraX, extraY } = this.viewOffset();
+    this.cameras.main.scrollY = -extraY;
+    this.hudRoot?.setPosition(extraX, extraY);
+    this.overlayRoot?.setPosition(extraX, extraY);
+    this.overlayShade?.setSize(this.scale.width || BRAWLER.viewWidth, this.scale.height || BRAWLER.viewHeight);
   }
 
   // ------------------------------------------------------------------ HUD
 
   private buildHud() {
     const { viewWidth, viewHeight } = BRAWLER;
-    // Pins an object to the screen. Panels pass -1 so they sit just behind the text on top of them.
-    const hud = <T extends HudObject>(object: T, depthOffset = 0): T => {
-      object.setScrollFactor(0).setDepth(HUD_DEPTH + depthOffset);
+    const hudItems: HudObject[] = [];
+    const hud = <T extends HudObject>(object: T): T => {
+      hudItems.push(object);
       return object;
     };
 
     // Top left: hearts, and the parry meter that charges the special.
     const leftW = Math.max(BRAWLER.playerHealth, BRAWLER.parriesForSpecial + 3) * HEART_STEP + 56;
-    hud(drawPanel(this, HUD_MARGIN + leftW / 2, HUD_MARGIN + 82, leftW, 164, { alpha: 0.78, radius: 24 }), -1);
+    hud(drawPanel(this, HUD_MARGIN + leftW / 2, HUD_MARGIN + 82, leftW, 164, { alpha: 0.82, radius: 24 }));
     this.hearts = [];
     for (let i = 0; i < BRAWLER.playerHealth; i++) {
       this.hearts.push(hud(this.add.image(HUD_MARGIN + 52 + i * HEART_STEP, HUD_MARGIN + 50, UI_HEART).setDisplaySize(54, 52)));
@@ -663,7 +696,7 @@ export class BrawlerScene extends Phaser.Scene {
     );
 
     // Top centre: the countdown.
-    hud(drawPanel(this, viewWidth / 2, HUD_MARGIN + 44, 280, 100, { alpha: 0.82, radius: 30 }), -1);
+    hud(drawPanel(this, viewWidth / 2, HUD_MARGIN + 44, 280, 100, { alpha: 0.84, radius: 30 }));
     this.timerText = hud(
       this.add
         .text(viewWidth / 2, HUD_MARGIN + 44, '', { ...FONT, fontSize: '68px', fontStyle: 'bold', color: CREAM })
@@ -674,7 +707,7 @@ export class BrawlerScene extends Phaser.Scene {
     // Top right: the skewer count badge, and the sound switch under it.
     const badgeW = 300;
     const badgeX = viewWidth - HUD_MARGIN - badgeW / 2;
-    hud(drawPanel(this, badgeX, HUD_MARGIN + 44, badgeW, 100, { alpha: 0.82, radius: 30 }), -1);
+    hud(drawPanel(this, badgeX, HUD_MARGIN + 44, badgeW, 100, { alpha: 0.84, radius: 30 }));
     hud(fitIcon(this.add.image(badgeX - badgeW / 2 + 56, HUD_MARGIN + 44, iconTexture(this, this.playerDef.id)), 64));
     this.scoreText = hud(
       this.add
@@ -682,13 +715,14 @@ export class BrawlerScene extends Phaser.Scene {
         .setOrigin(1, 0.5)
         .setStroke('#1b1226', 7),
     );
+    hud(drawPanel(this, badgeX, HUD_MARGIN + 128, badgeW, 46, { alpha: 0.72, radius: 22, edgeWidth: 2 }));
     this.muteText = hud(
       this.add
-        .text(viewWidth - HUD_MARGIN - 48, HUD_MARGIN + 124, '', { ...FONT, fontSize: `${SIZE.hint}px`, color: MUTED })
+        .text(viewWidth - HUD_MARGIN - 64, HUD_MARGIN + 128, '', { ...FONT, fontSize: `${SIZE.hint}px`, fontStyle: 'bold', color: CREAM })
         .setOrigin(1, 0.5),
     );
     const soundKey = uiTexture(this, 'sound_on');
-    if (soundKey) this.muteIcon = hud(this.add.image(viewWidth - HUD_MARGIN - 18, HUD_MARGIN + 124, soundKey).setDisplaySize(34, 34));
+    if (soundKey) this.muteIcon = hud(this.add.image(viewWidth - HUD_MARGIN - 32, HUD_MARGIN + 128, soundKey).setDisplaySize(32, 32));
     this.updateMuteText();
 
     const specialKey = uiTexture(this, 'special_badge');
@@ -705,7 +739,7 @@ export class BrawlerScene extends Phaser.Scene {
     );
 
     // Bottom: one compact line of controls.
-    hud(drawPanel(this, viewWidth / 2, viewHeight - 38, 1560, 52, { alpha: 0.6, radius: 26, edgeWidth: 2 }), -1);
+    hud(drawPanel(this, viewWidth / 2, viewHeight - 38, 1560, 52, { alpha: 0.7, radius: 26, edgeWidth: 2 }));
     hud(
       this.add
         .text(
@@ -727,26 +761,26 @@ export class BrawlerScene extends Phaser.Scene {
     this.goArrow.setVisible(false);
     this.tweens.add({ targets: this.goArrow, alpha: 0.35, x: this.goArrow.x + 16, duration: 420, yoyo: true, repeat: -1 });
 
+    this.hudRoot = this.add.container(0, 0, hudItems).setScrollFactor(0).setDepth(HUD_DEPTH);
+
     // Pause and start-of-run panel.
     this.overlayShade = this.add
-      .rectangle(0, 0, viewWidth, viewHeight, 0x000000, 0.6)
+      .rectangle(0, 0, this.scale.width || viewWidth, this.scale.height || viewHeight, 0x000000, 0.6)
       .setOrigin(0)
       .setScrollFactor(0)
       .setDepth(OVERLAY_DEPTH);
-    this.overlayPanel = drawPanel(this, viewWidth / 2, viewHeight / 2, 1100, 540, { alpha: 0.94, radius: 44, edgeWidth: 6 })
-      .setScrollFactor(0)
-      .setDepth(OVERLAY_DEPTH + 1);
+    this.overlayPanel = drawPanel(this, viewWidth / 2, viewHeight / 2, 1100, 540, { alpha: 0.94, radius: 44, edgeWidth: 6 });
     this.overlayTitle = this.add
       .text(viewWidth / 2, viewHeight / 2 - 130, '', { ...FONT, fontSize: `${SIZE.title}px`, fontStyle: 'bold', color: CREAM, lineSpacing: 8 })
       .setOrigin(0.5)
-      .setStroke('#1b1226', 10)
-      .setScrollFactor(0)
-      .setDepth(OVERLAY_DEPTH + 2);
+      .setStroke('#1b1226', 10);
     this.overlayBody = this.add
       .text(viewWidth / 2, viewHeight / 2 + 110, '', { ...FONT, fontSize: `${SIZE.body}px`, color: GOLD, lineSpacing: 12 })
-      .setOrigin(0.5)
+      .setOrigin(0.5);
+    this.overlayRoot = this.add
+      .container(0, 0, [this.overlayPanel, this.overlayTitle, this.overlayBody])
       .setScrollFactor(0)
-      .setDepth(OVERLAY_DEPTH + 2);
+      .setDepth(OVERLAY_DEPTH + 1);
     this.hideOverlay();
   }
 

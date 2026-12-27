@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { ART, BRAWLER } from '../config';
-import { birdWrapSpan, cloudWrapSpan, flapFrame, shimmerAlpha, stallScreenPlacement, stallWorldX, wrap } from './valleyLayout';
+import {
+  birdWrapSpan,
+  cloudWrapSpan,
+  flapFrame,
+  shimmerAlpha,
+  stallBuntingPoints,
+  stallScreenPlacement,
+  stallWorldX,
+  viewportOffset,
+  wrap,
+} from './valleyLayout';
 
 describe('valley layout helpers', () => {
   it('wraps positive and negative positions into a stable span', () => {
@@ -60,5 +70,22 @@ describe('valley layout helpers', () => {
   it('provides room to wrap pooled clouds and birds beyond both screen edges', () => {
     expect(cloudWrapSpan(1920, 240)).toBe(2160);
     expect(birdWrapSpan(1920, 64)).toBe(1984);
+  });
+
+  it('centres the 16:9 design frame inside wider or taller expanded viewports', () => {
+    expect(viewportOffset(1920, 1080, 1920, 1080)).toEqual({ extraX: 0, extraY: 0 });
+    expect(viewportOffset(2220, 1080, 1920, 1080)).toEqual({ extraX: 150, extraY: 0 });
+    expect(viewportOffset(1920, 1280, 1920, 1080)).toEqual({ extraX: 0, extraY: 100 });
+    expect(viewportOffset(1280, 720, 1920, 1080)).toEqual({ extraX: 0, extraY: 0 });
+  });
+
+  it('spaces bunting flags symmetrically along the sagging eave cord', () => {
+    const pts = stallBuntingPoints(560, 440, 7);
+    expect(pts).toHaveLength(7);
+    expect(pts[0].x).toBeCloseTo(-pts[6].x, 5);
+    expect(pts[0].y).toBeCloseTo(pts[6].y, 5);
+    // Centre flag hangs lower along the sag than the outer flags
+    expect(pts[3].y).toBeGreaterThan(pts[0].y);
+    expect(stallBuntingPoints(560, 440, 0)).toEqual([]);
   });
 });

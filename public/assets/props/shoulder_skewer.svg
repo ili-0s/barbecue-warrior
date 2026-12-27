@@ -1,6 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="160" height="32" viewBox="0 0 160 32">
-  <defs><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f1ca79"/><stop offset=".5" stop-color="#a56b36"/><stop offset="1" stop-color="#684021"/></linearGradient></defs>
-  <path d="M9 10 145 14 158 16 145 19 9 22Z" fill="url(#wood)" stroke="#4a2a1a" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M12 12 139 15" stroke="#ffe2a0" stroke-width="2" stroke-linecap="round" opacity=".8"/>
-  <path d="M8 8v16" stroke="#4a2a1a" stroke-width="5" stroke-linecap="round"/><path d="m147 11 11 5-11 5" fill="#d5e0e4" stroke="#4a2a1a" stroke-width="2" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="36" viewBox="0 0 180 36">
+  <defs>
+    <linearGradient id="sk-handle" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d49352"/>
+      <stop offset="0.5" stop-color="#9e5e2d"/>
+      <stop offset="1" stop-color="#613517"/>
+    </linearGradient>
+    <linearGradient id="sk-steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.5" stop-color="#cad6de"/>
+      <stop offset="1" stop-color="#7c8f9c"/>
+    </linearGradient>
+  </defs>
+  <path d="M42 15H160L176 18L160 21H42Z" fill="url(#sk-steel)" stroke="#4a2a1a" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M46 16.8H156" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.9"/>
+  <path d="M158 13L176 18L158 23L162 18Z" fill="#eaf2f6" stroke="#4a2a1a" stroke-width="2.6" stroke-linejoin="round"/>
+  <rect x="6" y="10" width="32" height="16" rx="7" fill="url(#sk-handle)" stroke="#4a2a1a" stroke-width="3.5"/>
+  <path d="M13 13H32" fill="none" stroke="#f5cb8d" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+  <rect x="36" y="9" width="8" height="18" rx="3" fill="#e6b347" stroke="#4a2a1a" stroke-width="3.2"/>
 </svg>

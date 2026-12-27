@@ -43,3 +43,27 @@ export function cloudWrapSpan(viewW: number, cloudW: number): number {
 export function birdWrapSpan(viewW: number, birdW: number): number {
   return viewW + birdW;
 }
+
+export function viewportOffset(viewW: number, viewH: number, designW: number, designH: number) {
+  return {
+    extraX: Math.max(0, (viewW - designW) / 2),
+    extraY: Math.max(0, (viewH - designH) / 2),
+  };
+}
+
+// Evenly spaced attachment points along the sagging eave cord of tandoor_stall.svg
+// (SVG cord: M68 162 Q280 184 492 162 inside 560x440), returned in centred container coordinates.
+export function stallBuntingPoints(width: number, height: number, count: number): Array<{ x: number; y: number }> {
+  if (count <= 0) return [];
+  const scaleX = width / 560;
+  const scaleY = height / 440;
+  const points: Array<{ x: number; y: number }> = [];
+  for (let i = 0; i < count; i++) {
+    const t = count === 1 ? 0.5 : 0.1 + (0.8 * i) / (count - 1);
+    const omt = 1 - t;
+    const svgX = omt * omt * 68 + 2 * omt * t * 280 + t * t * 492;
+    const svgY = omt * omt * 162 + 2 * omt * t * 184 + t * t * 162;
+    points.push({ x: (svgX - 280) * scaleX, y: (svgY - 220) * scaleY });
+  }
+  return points;
+}

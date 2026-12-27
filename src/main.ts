@@ -16,12 +16,12 @@ import { ResultsScene } from './scenes/ResultsScene';
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
-  width: CANVAS.width, // 1920 x 1080: 16:9 Full HD, scaled down smoothly to fit smaller screens
+  width: CANVAS.width, // 1920 x 1080: 16:9 Full HD base; EXPAND fills wider/taller screens seamlessly with no black bars
   height: CANVAS.height,
-  backgroundColor: '#1d1411',
+  backgroundColor: '#5bbbe8',
   // Smooth vector-style art, not pixel art: anti-aliased, with sub-pixel positions.
   render: { pixelArt: false, antialias: true, roundPixels: false },
-  scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+  scale: { mode: Phaser.Scale.EXPAND, autoCenter: Phaser.Scale.CENTER_BOTH },
   scene: [BootScene, HomeScene, CharacterScene, BrawlerScene, ResultsScene, LeaderboardScene, DuelScene],
 });
 

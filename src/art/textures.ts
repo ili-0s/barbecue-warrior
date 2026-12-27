@@ -190,9 +190,9 @@ export function buildArtTextures(scene: Phaser.Scene): void {
   bake(scene, SHIMMER_TEXTURE, 90, 8, (graphics) => {
     graphics.fillStyle(0xeaffd7, 0.8).fillRoundedRect(0, 2, 90, 4, 2);
   });
-  bake(scene, FLAG_TEXTURE, 34, 44, (graphics) => {
-    graphics.fillStyle(0xfff0c8, 1).fillTriangle(2, 2, 32, 6, 7, 40);
-    graphics.lineStyle(2, 0x9f4f3e, 0.8).lineBetween(8, 9, 25, 10);
+  bake(scene, FLAG_TEXTURE, 36, 42, (graphics) => {
+    graphics.fillStyle(0x4a2a1a, 1).fillTriangle(1, 0, 35, 0, 18, 41);
+    graphics.fillStyle(0xffffff, 1).fillTriangle(4, 2, 32, 2, 18, 35);
   });
   bake(scene, LANTERN_TEXTURE, 72, 72, (graphics) => {
     graphics.fillStyle(0xffb544, 0.11).fillCircle(36, 36, 34);
