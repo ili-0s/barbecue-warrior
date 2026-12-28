@@ -82,6 +82,10 @@ export class BrawlerFighter {
   private duration = 0;
   private clockMs = 0; // drives the flashing and pulsing
   private hitFlashMs = 0;
+  private lastSpecialCharged: boolean | null = null;
+  private lastBodyTint = -1;
+  private lastAuraColour = -1;
+  private lastHealth = -1;
   private readonly telegraphs: boolean;
   private readonly scene: Phaser.Scene;
   private readonly ingredientId: string;
@@ -329,11 +333,19 @@ export class BrawlerFighter {
     if (state === 'recover') thrust = 1;
     this.sword.setPosition(29 + 40 * thrust, -36);
     this.sword.setAngle(SWORD_ANGLE[state]);
-    this.blade.setFillStyle(this.specialCharged ? SPECIAL_GOLD : SWORD_STEEL);
-    this.bladeGlow.setVisible(this.specialCharged).setAlpha(0.35 + 0.2 * Math.sin(clockMs / 90));
-    if (this.swordArt) {
-      if (this.specialCharged) this.swordArt.setTint(SPECIAL_GOLD);
-      else this.swordArt.clearTint();
+    if (this.specialCharged !== this.lastSpecialCharged) {
+      this.lastSpecialCharged = this.specialCharged;
+      this.blade.setFillStyle(this.specialCharged ? SPECIAL_GOLD : SWORD_STEEL);
+      this.bladeGlow.setVisible(this.specialCharged);
+      this.glow.setVisible(this.specialCharged);
+      if (this.swordArt) {
+        if (this.specialCharged) this.swordArt.setTint(SPECIAL_GOLD);
+        else this.swordArt.clearTint();
+      }
+    }
+    if (this.specialCharged) {
+      this.bladeGlow.setAlpha(0.35 + 0.2 * Math.sin(clockMs / 90));
+      this.glow.setAlpha(0.3 + 0.2 * Math.sin(clockMs / 120));
     }
 
     const idle = state === 'ready';
@@ -347,28 +359,39 @@ export class BrawlerFighter {
     // The red halo and the "!" keep it readable on ingredients that are red already.
     const warning = this.telegraphs && state === 'windup';
     const flashOn = warning && Math.floor(clockMs / 90) % 2 === 0;
-    this.body.clearTint();
-    if (this.hitFlashMs > 0) this.body.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
-    else if (flashOn) this.body.setTint(WARNING_RED).setTintMode(Phaser.TintModes.FILL);
-    this.warningGlow.setVisible(warning).setAlpha(flashOn ? 0.55 : 0.25);
+    const bodyTint = this.hitFlashMs > 0 ? 1 : flashOn ? 2 : 0;
+    if (bodyTint !== this.lastBodyTint) {
+      this.lastBodyTint = bodyTint;
+      if (bodyTint === 0) this.body.clearTint();
+      else this.body.setTint(bodyTint === 1 ? 0xffffff : WARNING_RED).setTintMode(Phaser.TintModes.FILL);
+    }
+    this.warningGlow.setVisible(warning);
+    if (warning) this.warningGlow.setAlpha(flashOn ? 0.55 : 0.25);
     this.warningMark.setVisible(warning);
 
     const auraColour = warning || (this.telegraphs && state === 'lunge') ? WARNING_RED : state === 'parry' ? PARRY_BLUE : STUN_YELLOW;
     const showAura = warning || (this.telegraphs && state === 'lunge') || state === 'parry' || stunned;
-    this.aura.setVisible(showAura).setStrokeStyle(3, auraColour, 0.9);
+    this.aura.setVisible(showAura);
+    if (showAura && auraColour !== this.lastAuraColour) {
+      this.lastAuraColour = auraColour;
+      this.aura.setStrokeStyle(3, auraColour, 0.9);
+    }
     for (const eye of this.eyes) eye.setVisible(state !== 'hurt');
     for (const patch of this.lidPatches) patch.setVisible(state === 'hurt');
     for (const brow of this.brows) brow.setVisible(warning || state === 'lunge');
     this.squint.setVisible(state === 'hurt');
     for (let i = 0; i < this.stunStars.length; i++) {
       const star = this.stunStars[i];
-      const phase = clockMs / (i === 0 ? 150 : 190) + i * Math.PI;
-      star.setVisible(stunned).setPosition(Math.cos(phase) * 19, -104 + Math.sin(phase) * 6).setAngle(phase * 30);
+      star.setVisible(stunned);
+      if (stunned) {
+        const phase = clockMs / (i === 0 ? 150 : 190) + i * Math.PI;
+        star.setPosition(Math.cos(phase) * 19, -104 + Math.sin(phase) * 6).setAngle(phase * 30);
+      }
     }
 
-    this.glow.setVisible(this.specialCharged);
-    if (this.specialCharged) this.glow.setAlpha(0.3 + 0.2 * Math.sin(clockMs / 120));
-
-    if (this.healthBar) this.healthBar.scaleX = Phaser.Math.Clamp(this.health / this.maxHealth, 0, 1);
+    if (this.healthBar && this.health !== this.lastHealth) {
+      this.lastHealth = this.health;
+      this.healthBar.scaleX = Phaser.Math.Clamp(this.health / this.maxHealth, 0, 1);
+    }
   }
 }

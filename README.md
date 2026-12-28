@@ -26,8 +26,8 @@ You have 120 seconds. Your score is the number of ingredients on your skewer.
 - Parry 3 times without getting hit to charge the **Skewer Lunge**. Your next strike pierces every enemy in the lane.
 - Beaten enemies drop an ingredient. Walk over it within 5 seconds. Every third one heals you.
 - When **GO →** appears, walk right to meet the next wave.
-- **Esc** pauses. **M** mutes or unmutes the sound (the choice is remembered).
-- All sound effects are generated in code with Web Audio, so there are no audio files and no credits to list.
+- **Esc** pauses. **M** mutes or unmutes all sound effects and background music (the choice is remembered).
+- Sound effects are generated in code with Web Audio. Background music uses `src/audio/Morning_in_the_Valley.mp3` (AI-generated track), looping seamlessly across screens and ducking softly while paused.
 
 ### The duel (`?mode=duel`)
 

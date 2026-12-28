@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { WORLD_SCALE } from '../config';
+import { ART, CANVAS, WORLD_SCALE } from '../config';
 import { ROSTER } from '../data/roster';
 import { BODY_H, BODY_W, drawIngredient, type ArtPoint, type Pen } from './IngredientArt';
 import { faceData, svgBodyDisplaySize, SVG_FEET, SVG_HEIGHT, SVG_WIDTH, type FaceData } from './CharacterArt';
@@ -108,7 +108,10 @@ export function queueArtOverrides(scene: Phaser.Scene): void {
     scene.load.image(backgroundPngKey(layer), `assets/backgrounds/${layer}.png`);
   }
   for (const layer of availableBackgroundSvgs) {
-    scene.load.svg(backgroundSvgKey(layer), `assets/backgrounds/${layer}.svg`, { scale: 1 });
+    scene.load.svg(backgroundSvgKey(layer), `assets/backgrounds/${layer}.svg`, {
+      width: CANVAS.width,
+      height: CANVAS.height,
+    });
   }
 
   const scale = WORLD_SCALE;
@@ -116,7 +119,7 @@ export function queueArtOverrides(scene: Phaser.Scene): void {
     const bodyName = availableIngredientSvgs.has(id) ? id : null;
     const iconName = availableIngredientSvgs.has(`${id}-icon`) ? `${id}-icon` : bodyName;
     if (bodyName) scene.load.svg(bodySvgKey(id), `assets/ingredients/${bodyName}.svg`, { scale });
-    if (iconName) scene.load.svg(iconSvgKey(id), `assets/ingredients/${iconName}.svg`, { scale: 0.5 });
+    if (iconName) scene.load.svg(iconSvgKey(id), `assets/ingredients/${iconName}.svg`, { scale: 0.4 });
   }
   for (const name of availableProps) {
     scene.load.svg(propSvgKey(name), `assets/props/${name}.svg`, { scale });
@@ -126,83 +129,98 @@ export function queueArtOverrides(scene: Phaser.Scene): void {
     scene.load.svg(key, `assets/ui/${name}.svg`, { scale: WORLD_SCALE });
   }
   for (const name of availableScenery) {
-    scene.load.svg(scenerySvgKey(name), `assets/backgrounds/${name}.svg`, { scale: 1 });
+    const size =
+      name === 'tandoor_stall'
+        ? { width: ART.stall.width, height: ART.stall.height }
+        : name === 'cloud'
+          ? { width: ART.clouds.width, height: ART.clouds.height }
+          : { scale: 1 };
+    scene.load.svg(scenerySvgKey(name), `assets/backgrounds/${name}.svg`, size);
   }
 }
 
 export function buildArtTextures(scene: Phaser.Scene): void {
   const k = WORLD_SCALE;
 
-  // Bodies and icons are baked at 2x, so they stay sharp on the 1920x1080 canvas.
-  // Everything that shows them still sizes them in the original 960x540 units.
+  // Bake procedural fallbacks only when no PNG or SVG texture loaded for an ingredient.
   for (const { id } of ROSTER) {
-    bake(scene, proceduralBodyKey(id), BODY_W * k, BODY_H * k, (graphics) => {
-      drawIngredient(makePen(graphics), id, (BODY_W / 2) * k, BODY_H * k, k);
-    });
-    bake(scene, proceduralIconKey(id), 48 * k, 48 * k, (graphics) => {
-      drawIngredient(makePen(graphics), id, 24 * k, 44 * k, 0.4 * k);
-    });
+    const hasBody = scene.textures.exists(bodyPngKey(id)) || scene.textures.exists(bodySvgKey(id));
+    if (!hasBody) {
+      bake(scene, proceduralBodyKey(id), Math.round(BODY_W * k), Math.round(BODY_H * k), (graphics) => {
+        drawIngredient(makePen(graphics), id, (BODY_W / 2) * k, BODY_H * k, k);
+      });
+    }
+    const hasIcon =
+      scene.textures.exists(iconPngKey(id)) ||
+      scene.textures.exists(bodyPngKey(id)) ||
+      scene.textures.exists(iconSvgKey(id));
+    if (!hasIcon) {
+      bake(scene, proceduralIconKey(id), Math.round(48 * k), Math.round(48 * k), (graphics) => {
+        drawIngredient(makePen(graphics), id, 24 * k, 44 * k, 0.4 * k);
+      });
+    }
   }
 
-  bake(scene, EMBER_TEXTURE, 16 * k, 16 * k, (graphics) => {
+  bake(scene, EMBER_TEXTURE, Math.round(16 * k), Math.round(16 * k), (graphics) => {
     graphics.fillStyle(0xffc64a, 1).fillCircle(8 * k, 8 * k, 6 * k);
     graphics.fillStyle(0xfff1a3, 0.9).fillCircle(8 * k, 8 * k, 3 * k);
   });
-  bake(scene, SMOKE_TEXTURE, 24 * k, 24 * k, (graphics) => {
+  bake(scene, SMOKE_TEXTURE, Math.round(24 * k), Math.round(24 * k), (graphics) => {
     graphics.fillStyle(0x9b8583, 0.48).fillCircle(8 * k, 14 * k, 7 * k);
     graphics.fillStyle(0xc3aaa2, 0.34).fillCircle(15 * k, 9 * k, 7 * k);
     graphics.fillStyle(0x75686d, 0.3).fillCircle(13 * k, 17 * k, 5 * k);
   });
 
-  bake(scene, CLOUD_TEXTURE, 240, 100, (graphics) => {
-    graphics.fillStyle(0xffffff, 0.88);
-    graphics.fillEllipse(68, 61, 110, 52).fillEllipse(116, 46, 92, 72).fillEllipse(164, 62, 104, 55);
-    graphics.fillStyle(0xfff8e9, 0.75);
-    graphics.fillEllipse(106, 34, 58, 38).fillEllipse(152, 49, 74, 34);
-  });
-  bake(scene, BIRD_TEXTURE, 128, 48, (graphics) => {
-    graphics.lineStyle(5, 0x374c50, 1);
-    graphics.lineBetween(8, 30, 20, 17);
-    graphics.lineBetween(20, 17, 32, 30);
-    graphics.lineBetween(32, 30, 44, 17);
-    graphics.lineBetween(44, 17, 56, 30);
-    graphics.lineBetween(72, 30, 84, 18);
-    graphics.lineBetween(84, 18, 96, 30);
-    graphics.lineBetween(96, 30, 108, 18);
-    graphics.lineBetween(108, 18, 120, 30);
-    graphics.fillStyle(0xf4f4d0, 1).fillCircle(31, 30, 3).fillCircle(95, 30, 3);
-  });
-  bake(scene, STALL_TEXTURE, 560, 440, (graphics) => {
-    graphics.fillStyle(0x603b32, 1).fillTriangle(20, 116, 280, 20, 540, 116);
-    graphics.fillStyle(0xc94f35, 1).fillTriangle(36, 112, 280, 28, 524, 112);
-    graphics.fillStyle(0xbd6842, 1).fillRoundedRect(78, 118, 404, 278, 18);
-    graphics.fillStyle(0xf1b85e, 1).fillRect(68, 195, 424, 48);
-    graphics.fillStyle(0x895238, 1).fillRoundedRect(120, 242, 116, 148, 12);
-    graphics.fillStyle(0x895238, 1).fillRoundedRect(320, 242, 120, 148, 12);
-    graphics.fillStyle(0x9d5436, 1).fillEllipse(280, 352, 166, 142);
-    graphics.fillStyle(0x3d2824, 1).fillEllipse(280, 350, 108, 88);
-    graphics.fillStyle(0xff8e36, 1).fillEllipse(280, 360, 64, 46);
-    graphics.fillStyle(0xffd36d, 1).fillEllipse(280, 367, 36, 26);
-    graphics.lineStyle(9, 0x603b32, 1).lineBetween(78, 93, 482, 93);
-    graphics.fillStyle(0xfff0c8, 1);
-    for (let i = 0; i < 6; i++) graphics.fillTriangle(95 + i * 70, 96, 123 + i * 70, 96, 109 + i * 70, 140);
-  });
-  bake(scene, SHIMMER_TEXTURE, 90, 8, (graphics) => {
-    graphics.fillStyle(0xeaffd7, 0.8).fillRoundedRect(0, 2, 90, 4, 2);
-  });
-  bake(scene, FLAG_TEXTURE, 36, 42, (graphics) => {
-    graphics.fillStyle(0x4a2a1a, 1).fillTriangle(1, 0, 35, 0, 18, 41);
-    graphics.fillStyle(0xffffff, 1).fillTriangle(4, 2, 32, 2, 18, 35);
-  });
-  bake(scene, LANTERN_TEXTURE, 72, 72, (graphics) => {
-    graphics.fillStyle(0xffb544, 0.11).fillCircle(36, 36, 34);
-    graphics.fillStyle(0xffd879, 0.2).fillCircle(36, 36, 23);
-    graphics.fillStyle(0xfff1b3, 0.35).fillCircle(36, 36, 12);
-  });
-
-  addBirdFrames(scene, BIRD_TEXTURE);
+  if (!scene.textures.exists(scenerySvgKey('cloud'))) {
+    bake(scene, CLOUD_TEXTURE, 160, 67, (graphics) => {
+      graphics.fillStyle(0xffffff, 0.88);
+      graphics.fillEllipse(45, 41, 73, 35).fillEllipse(77, 31, 61, 48).fillEllipse(109, 41, 69, 37);
+      graphics.fillStyle(0xfff8e9, 0.75);
+      graphics.fillEllipse(71, 23, 39, 25).fillEllipse(101, 33, 49, 23);
+    });
+  }
   const loadedBird = scenerySvgKey('bird');
-  if (scene.textures.exists(loadedBird)) addBirdFrames(scene, loadedBird);
+  if (scene.textures.exists(loadedBird)) {
+    addBirdFrames(scene, loadedBird);
+  } else {
+    bake(scene, BIRD_TEXTURE, 128, 48, (graphics) => {
+      graphics.lineStyle(5, 0x374c50, 1);
+      graphics.lineBetween(8, 30, 20, 17);
+      graphics.lineBetween(20, 17, 32, 30);
+      graphics.lineBetween(32, 30, 44, 17);
+      graphics.lineBetween(44, 17, 56, 30);
+      graphics.lineBetween(72, 30, 84, 18);
+      graphics.lineBetween(84, 18, 96, 30);
+      graphics.lineBetween(96, 30, 108, 18);
+      graphics.lineBetween(108, 18, 120, 30);
+      graphics.fillStyle(0xf4f4d0, 1).fillCircle(31, 30, 3).fillCircle(95, 30, 3);
+    });
+    addBirdFrames(scene, BIRD_TEXTURE);
+  }
+  if (!scene.textures.exists(scenerySvgKey('tandoor_stall'))) {
+    bake(scene, STALL_TEXTURE, 373, 293, (graphics) => {
+      const s = 2 / 3;
+      graphics.fillStyle(0x603b32, 1).fillTriangle(20 * s, 116 * s, 280 * s, 20 * s, 540 * s, 116 * s);
+      graphics.fillStyle(0xc94f35, 1).fillTriangle(36 * s, 112 * s, 280 * s, 28 * s, 524 * s, 112 * s);
+      graphics.fillStyle(0xbd6842, 1).fillRoundedRect(78 * s, 118 * s, 404 * s, 278 * s, 12);
+      graphics.fillStyle(0xf1b85e, 1).fillRect(68 * s, 195 * s, 424 * s, 48 * s);
+      graphics.fillStyle(0x9d5436, 1).fillEllipse(280 * s, 352 * s, 166 * s, 142 * s);
+      graphics.fillStyle(0x3d2824, 1).fillEllipse(280 * s, 350 * s, 108 * s, 88 * s);
+      graphics.fillStyle(0xff8e36, 1).fillEllipse(280 * s, 360 * s, 64 * s, 46 * s);
+    });
+  }
+  bake(scene, SHIMMER_TEXTURE, 60, 6, (graphics) => {
+    graphics.fillStyle(0xeaffd7, 0.8).fillRoundedRect(0, 1, 60, 4, 2);
+  });
+  bake(scene, FLAG_TEXTURE, 24, 28, (graphics) => {
+    graphics.fillStyle(0x4a2a1a, 1).fillTriangle(1, 0, 23, 0, 12, 27);
+    graphics.fillStyle(0xffffff, 1).fillTriangle(3, 2, 21, 2, 12, 23);
+  });
+  bake(scene, LANTERN_TEXTURE, 48, 48, (graphics) => {
+    graphics.fillStyle(0xffb544, 0.11).fillCircle(24, 24, 23);
+    graphics.fillStyle(0xffd879, 0.2).fillCircle(24, 24, 15);
+    graphics.fillStyle(0xfff1b3, 0.35).fillCircle(24, 24, 8);
+  });
 
   buildUiTextures(scene);
 }

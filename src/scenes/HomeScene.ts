@@ -33,7 +33,7 @@ export class HomeScene extends Phaser.Scene {
     const centreX = SCREEN.width / 2;
     this.valley = new Valley(this, 'home');
     const paneer = getIngredient('paneer');
-    this.mascot = new BrawlerFighter(this, 1650, 965, paneer.look, {
+    this.mascot = new BrawlerFighter(this, 1100, 643, paneer.look, {
       health: 1,
       carriesSkewer: true,
       ingredientId: paneer.id,
@@ -43,21 +43,21 @@ export class HomeScene extends Phaser.Scene {
     for (const id of ['capsicum', 'onion', 'tomato', 'chicken_tikka']) this.mascot.addToSkewer(iconTexture(this, id));
 
     // Title banner.
-    drawPanel(this, centreX, 192, 1120, 250, { alpha: 0.82, radius: 52, edgeWidth: 6 });
-    drawPanel(this, centreX, 372, 1160, 72, { alpha: 0.74, radius: 34, edgeWidth: 3 });
+    drawPanel(this, centreX, 128, 747, 167, { alpha: 0.82, radius: 35, edgeWidth: 4 });
+    drawPanel(this, centreX, 248, 773, 48, { alpha: 0.74, radius: 23, edgeWidth: 2 });
     this.add
-      .text(centreX, 148, 'BARBECUE WARRIOR', { ...FONT, fontSize: '104px', fontStyle: 'bold', color: CREAM })
+      .text(centreX, 99, 'BARBECUE WARRIOR', { ...FONT, fontSize: '69px', fontStyle: 'bold', color: CREAM })
       .setOrigin(0.5)
-      .setStroke('#1b1226', 14)
-      .setShadow(0, 8, '#000000', 8, false, true);
+      .setStroke('#1b1226', 9)
+      .setShadow(0, 5, '#000000', 5, false, true);
     this.add
-      .text(centreX, 248, 'SKEWER GAUNTLET', { ...FONT, fontSize: `${SIZE.heading - 4}px`, fontStyle: 'bold', color: ORANGE })
+      .text(centreX, 165, 'SKEWER GAUNTLET', { ...FONT, fontSize: `${SIZE.heading - 3}px`, fontStyle: 'bold', color: ORANGE })
       .setOrigin(0.5)
-      .setStroke('#1b1226', 8);
+      .setStroke('#1b1226', 5);
     this.add
-      .text(centreX, 372, 'Parry the red flash. Beat the ingredients. Fill your skewer in 2 minutes.', {
+      .text(centreX, 248, 'Parry the red flash. Beat the ingredients. Fill your skewer in 2 minutes.', {
         ...FONT,
-        fontSize: `${SIZE.body - 2}px`,
+        fontSize: `${SIZE.body - 1}px`,
         color: CREAM,
       })
       .setOrigin(0.5);
@@ -65,8 +65,8 @@ export class HomeScene extends Phaser.Scene {
     // Menu buttons.
     const sfx = getSfx(this);
     const soundLabel = () => (sfx.muted ? 'SOUND: OFF' : 'SOUND: ON');
-    const play = addButton(this, centreX, 520, 540, 112, 'PLAY', () => this.scene.start('character'), { fontSize: SIZE.heading });
-    const board = addButton(this, centreX, 658, 540, 96, 'LEADERBOARD', () => this.scene.start('leaderboard'), {
+    const play = addButton(this, centreX, 347, 360, 75, 'PLAY', () => this.scene.start('character'), { fontSize: SIZE.heading });
+    const board = addButton(this, centreX, 439, 360, 64, 'LEADERBOARD', () => this.scene.start('leaderboard'), {
       fontSize: SIZE.big,
       fill: 0x5a3b8a,
       hover: 0x7650b0,
@@ -75,9 +75,9 @@ export class HomeScene extends Phaser.Scene {
     const sound = addButton(
       this,
       centreX,
-      780,
-      400,
-      82,
+      520,
+      267,
+      55,
       soundLabel(),
       () => {
         sfx.unlock();
@@ -90,7 +90,7 @@ export class HomeScene extends Phaser.Scene {
     );
     const soundIconKey = uiTexture(this, sfx.muted ? 'sound_off' : 'sound_on');
     if (soundIconKey) {
-      soundIcon = this.add.image(142, 0, soundIconKey).setDisplaySize(40, 40);
+      soundIcon = this.add.image(95, 0, soundIconKey).setDisplaySize(27, 27);
       sound.container.add(soundIcon);
     }
     this.buttons = [play, board, sound];
@@ -110,12 +110,12 @@ export class HomeScene extends Phaser.Scene {
 
     const best = getBoard(this).load()[0];
     const bestText = best ? `Top score: ${best.name}  ${best.score}` : 'No scores yet. Be the first!';
-    drawPanel(this, centreX, 892, 780, 62, { alpha: 0.7, radius: 30, edgeWidth: 3 });
-    this.add.text(centreX, 892, bestText, { ...FONT, fontSize: `${SIZE.small}px`, fontStyle: 'bold', color: GOLD }).setOrigin(0.5);
+    drawPanel(this, centreX, 595, 520, 41, { alpha: 0.7, radius: 20, edgeWidth: 2 });
+    this.add.text(centreX, 595, bestText, { ...FONT, fontSize: `${SIZE.small}px`, fontStyle: 'bold', color: GOLD }).setOrigin(0.5);
 
-    drawPanel(this, centreX, 976, 980, 50, { alpha: 0.62, radius: 25, edgeWidth: 2 });
+    drawPanel(this, centreX, 651, 653, 33, { alpha: 0.62, radius: 17, edgeWidth: 1.5 });
     this.add
-      .text(centreX, 976, 'Up / Down: choose     Enter: select     L: leaderboard     M: sound', {
+      .text(centreX, 651, 'Up / Down: choose     Enter: select     L: leaderboard     M: sound', {
         ...FONT,
         fontSize: `${SIZE.hint}px`,
         color: CREAM,

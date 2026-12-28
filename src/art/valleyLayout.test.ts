@@ -68,15 +68,15 @@ describe('valley layout helpers', () => {
   });
 
   it('provides room to wrap pooled clouds and birds beyond both screen edges', () => {
-    expect(cloudWrapSpan(1920, 240)).toBe(2160);
-    expect(birdWrapSpan(1920, 64)).toBe(1984);
+    expect(cloudWrapSpan(1280, 160)).toBe(1440);
+    expect(birdWrapSpan(1280, 43)).toBe(1323);
   });
 
   it('centres the 16:9 design frame inside wider or taller expanded viewports', () => {
-    expect(viewportOffset(1920, 1080, 1920, 1080)).toEqual({ extraX: 0, extraY: 0 });
-    expect(viewportOffset(2220, 1080, 1920, 1080)).toEqual({ extraX: 150, extraY: 0 });
-    expect(viewportOffset(1920, 1280, 1920, 1080)).toEqual({ extraX: 0, extraY: 100 });
-    expect(viewportOffset(1280, 720, 1920, 1080)).toEqual({ extraX: 0, extraY: 0 });
+    expect(viewportOffset(1280, 720, 1280, 720)).toEqual({ extraX: 0, extraY: 0 });
+    expect(viewportOffset(1580, 720, 1280, 720)).toEqual({ extraX: 150, extraY: 0 });
+    expect(viewportOffset(1280, 920, 1280, 720)).toEqual({ extraX: 0, extraY: 100 });
+    expect(viewportOffset(960, 540, 1280, 720)).toEqual({ extraX: 0, extraY: 0 });
   });
 
   it('spaces bunting flags symmetrically along the sagging eave cord', () => {

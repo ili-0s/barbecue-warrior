@@ -63,10 +63,10 @@ const HUD_DEPTH = 5000;
 const REACTION_CLAMP_MS = 250; // longest gap trusted between a frame start and a key press
 const OVERLAY_DEPTH = 6000;
 
-// HUD layout, in canvas pixels (1920x1080).
-const HUD_MARGIN = 40;
-const HEART_STEP = 62;
-const PIP_STEP = 50;
+// HUD layout, in canvas pixels (1280x720).
+const HUD_MARGIN = 27;
+const HEART_STEP = 41;
+const PIP_STEP = 33;
 
 type HudObject =
   | Phaser.GameObjects.Text
@@ -110,6 +110,11 @@ export class BrawlerScene extends Phaser.Scene {
 
   private hearts: Phaser.GameObjects.Image[] = [];
   private pips: Phaser.GameObjects.Image[] = [];
+  private lastHudHealth = -1;
+  private lastHudTimer = '';
+  private lastHudScore = -1;
+  private lastHudPips = -1;
+  private lastHudSpecial: boolean | null = null;
   private specialText!: Phaser.GameObjects.Text;
   private timerText!: Phaser.GameObjects.Text;
   private scoreText!: Phaser.GameObjects.Text;
@@ -149,6 +154,11 @@ export class BrawlerScene extends Phaser.Scene {
     this.leaving = false;
     this.pauseIdle = new IdleTimer(BOOTH.idleResetMs);
     this.hitStop = new HitStop();
+    this.lastHudHealth = -1;
+    this.lastHudTimer = '';
+    this.lastHudScore = -1;
+    this.lastHudPips = -1;
+    this.lastHudSpecial = null;
   }
 
   create() {
@@ -172,7 +182,10 @@ export class BrawlerScene extends Phaser.Scene {
     this.applyViewportLayout();
     const onResize = () => this.applyViewportLayout();
     this.scale.on('resize', onResize);
-    this.events.once('shutdown', () => this.scale.off('resize', onResize));
+    this.events.once('shutdown', () => {
+      this.scale.off('resize', onResize);
+      this.sfx.setMusicDucked(false);
+    });
 
     this.bindInput();
     this.lastSpawnX = this.player.x;
@@ -288,6 +301,7 @@ export class BrawlerScene extends Phaser.Scene {
     if (!this.started || this.over) return;
     this.paused = !this.paused;
     this.pauseIdle.touch();
+    this.sfx.setMusicDucked(this.paused);
     if (this.paused) this.showOverlay('PAUSED', 'Press Esc to carry on\nLeave it idle and the run ends');
     else this.hideOverlay();
   }
@@ -679,72 +693,72 @@ export class BrawlerScene extends Phaser.Scene {
     };
 
     // Top left: hearts, and the parry meter that charges the special.
-    const leftW = Math.max(BRAWLER.playerHealth, BRAWLER.parriesForSpecial + 3) * HEART_STEP + 56;
-    hud(drawPanel(this, HUD_MARGIN + leftW / 2, HUD_MARGIN + 82, leftW, 164, { alpha: 0.82, radius: 24 }));
+    const leftW = Math.max(BRAWLER.playerHealth, BRAWLER.parriesForSpecial + 3) * HEART_STEP + 37;
+    hud(drawPanel(this, HUD_MARGIN + leftW / 2, HUD_MARGIN + 55, leftW, 109, { alpha: 0.82, radius: 16 }));
     this.hearts = [];
     for (let i = 0; i < BRAWLER.playerHealth; i++) {
-      this.hearts.push(hud(this.add.image(HUD_MARGIN + 52 + i * HEART_STEP, HUD_MARGIN + 50, UI_HEART).setDisplaySize(54, 52)));
+      this.hearts.push(hud(this.add.image(HUD_MARGIN + 35 + i * HEART_STEP, HUD_MARGIN + 33, UI_HEART).setDisplaySize(36, 35)));
     }
     this.pips = [];
     for (let i = 0; i < BRAWLER.parriesForSpecial; i++) {
-      this.pips.push(hud(this.add.image(HUD_MARGIN + 44 + i * PIP_STEP, HUD_MARGIN + 124, UI_PIP).setDisplaySize(38, 38)));
+      this.pips.push(hud(this.add.image(HUD_MARGIN + 29 + i * PIP_STEP, HUD_MARGIN + 83, UI_PIP).setDisplaySize(25, 25)));
     }
     this.specialText = hud(
       this.add
-        .text(HUD_MARGIN + 44 + BRAWLER.parriesForSpecial * PIP_STEP, HUD_MARGIN + 124, '', { ...FONT, fontSize: `${SIZE.hint}px`, fontStyle: 'bold' })
+        .text(HUD_MARGIN + 29 + BRAWLER.parriesForSpecial * PIP_STEP, HUD_MARGIN + 83, '', { ...FONT, fontSize: `${SIZE.hint}px`, fontStyle: 'bold' })
         .setOrigin(0, 0.5),
     );
 
     // Top centre: the countdown.
-    hud(drawPanel(this, viewWidth / 2, HUD_MARGIN + 44, 280, 100, { alpha: 0.84, radius: 30 }));
+    hud(drawPanel(this, viewWidth / 2, HUD_MARGIN + 29, 187, 67, { alpha: 0.84, radius: 20 }));
     this.timerText = hud(
       this.add
-        .text(viewWidth / 2, HUD_MARGIN + 44, '', { ...FONT, fontSize: '68px', fontStyle: 'bold', color: CREAM })
+        .text(viewWidth / 2, HUD_MARGIN + 29, '', { ...FONT, fontSize: '45px', fontStyle: 'bold', color: CREAM })
         .setOrigin(0.5)
-        .setStroke('#1b1226', 8),
+        .setStroke('#1b1226', 5),
     );
 
     // Top right: the skewer count badge, and the sound switch under it.
-    const badgeW = 300;
+    const badgeW = 200;
     const badgeX = viewWidth - HUD_MARGIN - badgeW / 2;
-    hud(drawPanel(this, badgeX, HUD_MARGIN + 44, badgeW, 100, { alpha: 0.84, radius: 30 }));
-    hud(fitIcon(this.add.image(badgeX - badgeW / 2 + 56, HUD_MARGIN + 44, iconTexture(this, this.playerDef.id)), 64));
+    hud(drawPanel(this, badgeX, HUD_MARGIN + 29, badgeW, 67, { alpha: 0.84, radius: 20 }));
+    hud(fitIcon(this.add.image(badgeX - badgeW / 2 + 37, HUD_MARGIN + 29, iconTexture(this, this.playerDef.id)), 43));
     this.scoreText = hud(
       this.add
-        .text(badgeX + badgeW / 2 - 28, HUD_MARGIN + 44, '', { ...FONT, fontSize: '56px', fontStyle: 'bold', color: GOLD })
+        .text(badgeX + badgeW / 2 - 19, HUD_MARGIN + 29, '', { ...FONT, fontSize: '37px', fontStyle: 'bold', color: GOLD })
         .setOrigin(1, 0.5)
-        .setStroke('#1b1226', 7),
+        .setStroke('#1b1226', 5),
     );
-    hud(drawPanel(this, badgeX, HUD_MARGIN + 128, badgeW, 46, { alpha: 0.72, radius: 22, edgeWidth: 2 }));
+    hud(drawPanel(this, badgeX, HUD_MARGIN + 85, badgeW, 31, { alpha: 0.72, radius: 15, edgeWidth: 1.5 }));
     this.muteText = hud(
       this.add
-        .text(viewWidth - HUD_MARGIN - 64, HUD_MARGIN + 128, '', { ...FONT, fontSize: `${SIZE.hint}px`, fontStyle: 'bold', color: CREAM })
+        .text(viewWidth - HUD_MARGIN - 43, HUD_MARGIN + 85, '', { ...FONT, fontSize: `${SIZE.hint}px`, fontStyle: 'bold', color: CREAM })
         .setOrigin(1, 0.5),
     );
     const soundKey = uiTexture(this, 'sound_on');
-    if (soundKey) this.muteIcon = hud(this.add.image(viewWidth - HUD_MARGIN - 32, HUD_MARGIN + 128, soundKey).setDisplaySize(32, 32));
+    if (soundKey) this.muteIcon = hud(this.add.image(viewWidth - HUD_MARGIN - 21, HUD_MARGIN + 85, soundKey).setDisplaySize(21, 21));
     this.updateMuteText();
 
     const specialKey = uiTexture(this, 'special_badge');
     if (specialKey) {
-      this.specialBadge = hud(this.add.image(HUD_MARGIN + 216, HUD_MARGIN + 124, specialKey).setDisplaySize(34, 34).setVisible(false));
-      this.specialText.setX(HUD_MARGIN + 244);
+      this.specialBadge = hud(this.add.image(HUD_MARGIN + 144, HUD_MARGIN + 83, specialKey).setDisplaySize(23, 23).setVisible(false));
+      this.specialText.setX(HUD_MARGIN + 163);
     }
 
     this.message = hud(
       this.add
-        .text(viewWidth / 2, 270, '', { ...FONT, fontSize: '76px', fontStyle: 'bold', color: CREAM })
+        .text(viewWidth / 2, 180, '', { ...FONT, fontSize: '51px', fontStyle: 'bold', color: CREAM })
         .setOrigin(0.5)
-        .setStroke('#1b1226', 10),
+        .setStroke('#1b1226', 7),
     );
 
     // Bottom: one compact line of controls.
-    hud(drawPanel(this, viewWidth / 2, viewHeight - 38, 1560, 52, { alpha: 0.7, radius: 26, edgeWidth: 2 }));
+    hud(drawPanel(this, viewWidth / 2, viewHeight - 25, 1040, 35, { alpha: 0.7, radius: 17, edgeWidth: 1.5 }));
     hud(
       this.add
         .text(
           viewWidth / 2,
-          viewHeight - 38,
+          viewHeight - 25,
           'WASD / Arrows: move     Click / J / Space: strike     Right-click / K: parry the red flash     Esc: pause     M: sound',
           { ...FONT, fontSize: `${SIZE.hint}px`, color: CREAM },
         )
@@ -753,13 +767,13 @@ export class BrawlerScene extends Phaser.Scene {
 
     // Shown after a wave is beaten, to keep the player moving right.
     const goLabel = this.add
-      .text(-74, 0, 'GO', { ...FONT, fontSize: '72px', fontStyle: 'bold', color: GOLD })
+      .text(-49, 0, 'GO', { ...FONT, fontSize: '48px', fontStyle: 'bold', color: GOLD })
       .setOrigin(1, 0.5)
-      .setStroke('#1b1226', 10);
-    const goImage = this.add.image(0, 0, UI_ARROW).setDisplaySize(132, 96);
-    this.goArrow = hud(this.add.container(viewWidth - HUD_MARGIN - 66, 500, [goLabel, goImage]));
+      .setStroke('#1b1226', 7);
+    const goImage = this.add.image(0, 0, UI_ARROW).setDisplaySize(88, 64);
+    this.goArrow = hud(this.add.container(viewWidth - HUD_MARGIN - 44, 333, [goLabel, goImage]));
     this.goArrow.setVisible(false);
-    this.tweens.add({ targets: this.goArrow, alpha: 0.35, x: this.goArrow.x + 16, duration: 420, yoyo: true, repeat: -1 });
+    this.tweens.add({ targets: this.goArrow, alpha: 0.35, x: this.goArrow.x + 11, duration: 420, yoyo: true, repeat: -1 });
 
     this.hudRoot = this.add.container(0, 0, hudItems).setScrollFactor(0).setDepth(HUD_DEPTH);
 
@@ -769,13 +783,13 @@ export class BrawlerScene extends Phaser.Scene {
       .setOrigin(0)
       .setScrollFactor(0)
       .setDepth(OVERLAY_DEPTH);
-    this.overlayPanel = drawPanel(this, viewWidth / 2, viewHeight / 2, 1100, 540, { alpha: 0.94, radius: 44, edgeWidth: 6 });
+    this.overlayPanel = drawPanel(this, viewWidth / 2, viewHeight / 2, 733, 360, { alpha: 0.94, radius: 29, edgeWidth: 4 });
     this.overlayTitle = this.add
-      .text(viewWidth / 2, viewHeight / 2 - 130, '', { ...FONT, fontSize: `${SIZE.title}px`, fontStyle: 'bold', color: CREAM, lineSpacing: 8 })
+      .text(viewWidth / 2, viewHeight / 2 - 87, '', { ...FONT, fontSize: `${SIZE.title}px`, fontStyle: 'bold', color: CREAM, lineSpacing: 5 })
       .setOrigin(0.5)
-      .setStroke('#1b1226', 10);
+      .setStroke('#1b1226', 7);
     this.overlayBody = this.add
-      .text(viewWidth / 2, viewHeight / 2 + 110, '', { ...FONT, fontSize: `${SIZE.body}px`, color: GOLD, lineSpacing: 12 })
+      .text(viewWidth / 2, viewHeight / 2 + 73, '', { ...FONT, fontSize: `${SIZE.body}px`, color: GOLD, lineSpacing: 8 })
       .setOrigin(0.5);
     this.overlayRoot = this.add
       .container(0, 0, [this.overlayPanel, this.overlayTitle, this.overlayBody])
@@ -787,22 +801,38 @@ export class BrawlerScene extends Phaser.Scene {
   private updateHud() {
     const player = this.player;
     const health = Math.max(player.health, 0);
-    for (let i = 0; i < this.hearts.length; i++) {
-      this.hearts[i].setTexture(i < health ? UI_HEART : UI_HEART_EMPTY);
+    if (health !== this.lastHudHealth) {
+      this.lastHudHealth = health;
+      for (let i = 0; i < this.hearts.length; i++) {
+        this.hearts[i].setTexture(i < health ? UI_HEART : UI_HEART_EMPTY);
+      }
     }
-    this.timerText.setText(formatTimer(BRAWLER.roundDurationMs - this.elapsedMs));
-    this.scoreText.setText(`× ${this.skewerScore}`);
+    const timer = formatTimer(BRAWLER.roundDurationMs - this.elapsedMs);
+    if (timer !== this.lastHudTimer) {
+      this.lastHudTimer = timer;
+      this.timerText.setText(timer);
+    }
+    if (this.skewerScore !== this.lastHudScore) {
+      this.lastHudScore = this.skewerScore;
+      this.scoreText.setText(`× ${this.skewerScore}`);
+    }
 
     const lit = player.specialCharged ? this.pips.length : this.charge;
-    for (let i = 0; i < this.pips.length; i++) {
-      this.pips[i].setTexture(i < lit ? UI_PIP : UI_PIP_EMPTY);
+    if (lit !== this.lastHudPips) {
+      this.lastHudPips = lit;
+      for (let i = 0; i < this.pips.length; i++) {
+        this.pips[i].setTexture(i < lit ? UI_PIP : UI_PIP_EMPTY);
+      }
     }
-    if (player.specialCharged) {
-      this.specialText.setText('SPECIAL READY!').setColor(GOLD);
-    } else {
-      this.specialText.setText('PARRY STREAK').setColor(CREAM);
+    if (player.specialCharged !== this.lastHudSpecial) {
+      this.lastHudSpecial = player.specialCharged;
+      if (player.specialCharged) {
+        this.specialText.setText('SPECIAL READY!').setColor(GOLD);
+      } else {
+        this.specialText.setText('PARRY STREAK').setColor(CREAM);
+      }
+      this.specialBadge?.setVisible(player.specialCharged);
     }
-    this.specialBadge?.setVisible(player.specialCharged);
   }
 
   private updateMuteText() {

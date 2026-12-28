@@ -12,8 +12,8 @@ export { TEXT_RESOLUTION };
 export const FONT_FAMILY = "'Trebuchet MS', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif";
 export const FONT = { fontFamily: FONT_FAMILY, color: '#ffffff', align: 'center', resolution: TEXT_RESOLUTION };
 
-// Type sizes for 1080p.
-export const SIZE = { title: 84, heading: 56, big: 44, body: 34, small: 28, hint: 24 };
+// Type sizes for 720p.
+export const SIZE = { title: 56, heading: 38, big: 30, body: 23, small: 19, hint: 16 };
 
 export const GOLD = '#ffd60a';
 export const ORANGE = '#ff9a4a';
@@ -97,7 +97,7 @@ export function drawPanel(
   height: number,
   options: PanelOptions = {},
 ): Phaser.GameObjects.Graphics {
-  const { fill = COLOUR.panel, alpha = 0.88, edge = COLOUR.panelEdge, edgeWidth = 4, radius = 28 } = options;
+  const { fill = COLOUR.panel, alpha = 0.88, edge = COLOUR.panelEdge, edgeWidth = 3, radius = 19 } = options;
   const g = scene.add.graphics({ x, y });
   paintPanel(g, width, height, fill, alpha, edge, edgeWidth, radius);
   return g;
@@ -115,17 +115,17 @@ export function paintPanel(
   radius: number,
 ) {
   g.clear();
-  g.fillStyle(0x000000, 0.28).fillRoundedRect(-width / 2 + 4, -height / 2 + 10, width, height, radius);
+  g.fillStyle(0x000000, 0.28).fillRoundedRect(-width / 2 + 3, -height / 2 + 7, width, height, radius);
   g.fillStyle(fill, alpha).fillRoundedRect(-width / 2, -height / 2, width, height, radius);
   g.lineStyle(edgeWidth, edge, 1).strokeRoundedRect(-width / 2, -height / 2, width, height, radius);
 }
 
-export function addTitle(scene: Phaser.Scene, text: string, y = 90, size: number = SIZE.heading) {
+export function addTitle(scene: Phaser.Scene, text: string, y = 60, size: number = SIZE.heading) {
   return scene.add
     .text(SCREEN.width / 2, y, text, { ...FONT, fontSize: `${size}px`, fontStyle: 'bold', color: CREAM })
     .setOrigin(0.5)
     .setStroke('#1b1226', Math.round(size / 8))
-    .setShadow(0, Math.round(size / 14), '#000000', 6, false, true);
+    .setShadow(0, Math.round(size / 14), '#000000', 4, false, true);
 }
 
 export interface ButtonOptions {
@@ -156,9 +156,9 @@ export function addButton(
   const { fontSize = SIZE.body, fill = COLOUR.orange, hover = COLOUR.orangeHover, textColor = '#ffffff' } = options;
   const bg = scene.add.graphics();
   const text = scene.add
-    .text(0, -2, label, { ...FONT, fontSize: `${fontSize}px`, fontStyle: 'bold', color: textColor })
+    .text(0, -1, label, { ...FONT, fontSize: `${fontSize}px`, fontStyle: 'bold', color: textColor })
     .setOrigin(0.5)
-    .setStroke('#3a1a08', 6);
+    .setStroke('#3a1a08', 4);
   const container = scene.add.container(x, y, [bg, text]).setSize(width, height);
 
   let hot = false;
@@ -166,10 +166,10 @@ export function addButton(
   const paint = () => {
     const lit = hot || focused;
     bg.clear();
-    bg.fillStyle(0x000000, 0.3).fillRoundedRect(-width / 2 + 3, -height / 2 + 8, width, height, height / 2);
+    bg.fillStyle(0x000000, 0.3).fillRoundedRect(-width / 2 + 2, -height / 2 + 5, width, height, height / 2);
     bg.fillStyle(lit ? hover : fill, 1).fillRoundedRect(-width / 2, -height / 2, width, height, height / 2);
-    bg.fillStyle(0xffffff, lit ? 0.22 : 0.14).fillRoundedRect(-width / 2 + 10, -height / 2 + 6, width - 20, height / 2 - 6, height / 4);
-    bg.lineStyle(5, lit ? 0xffe9a8 : 0xf6c36c, 1).strokeRoundedRect(-width / 2, -height / 2, width, height, height / 2);
+    bg.fillStyle(0xffffff, lit ? 0.22 : 0.14).fillRoundedRect(-width / 2 + 7, -height / 2 + 4, width - 14, height / 2 - 4, height / 4);
+    bg.lineStyle(3.5, lit ? 0xffe9a8 : 0xf6c36c, 1).strokeRoundedRect(-width / 2, -height / 2, width, height, height / 2);
     scene.tweens.killTweensOf(container);
     scene.tweens.add({ targets: container, scale: lit ? 1.08 : 1, duration: 110, ease: 'Sine.easeOut' });
   };
