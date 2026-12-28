@@ -84,3 +84,14 @@
 - Added `home`, `menu` and `path` stall placement modes; the menu valley hides the tandoor and does not create or spawn its smoke and ember pools.
 - Replaced the Character, Results and Leaderboard dusk backdrops with the animated valley and a configurable warm veil. The update listener is removed on scene shutdown, including for the read-only `?view=board` screen.
 - Added valley placement coverage and documented the shared booth backdrop.
+
+## Performance optimization (1280×720) & background music (Junie)
+
+**Prompt:** benchmark for lag and switch to 1280×720 if lagging; add `src/audio/Morning_in_the_Valley.mp3` (AI-generated) as background music.
+
+**Produced:**
+- Confirmed lag at 1920×1080 in Chrome (Home ~28 FPS, scrolling Brawler ~18.4 FPS, 74.2 MB texture memory).
+- Switched the base canvas to 1280×720 (`WORLD_SCALE = 4/3`) across `src/config.ts`, `src/data/roster.ts`, and all scenes while preserving full-viewport `Phaser.Scale.EXPAND` and gameplay parity.
+- Cropped the four bundled valley parallax TileSprites to their visible vertical bands (`ART.layerBands`), skipped baking unused fallback layers/textures when SVGs are present, and dirty-checked HUD updates (`BrawlerScene.ts`), fighter tint/stroke/health updates (`BrawlerFighter.ts`), and bird wing frames (`Valley.ts`).
+- Integrated `src/audio/Morning_in_the_Valley.mp3` (AI-generated music) in `src/audio/SoundFX.ts` with seamless cross-scene looping, first-gesture auto-unlock, unified `M`/button mute sync, pause ducking, and silent read-only `?view=board` mode; added unit tests in `src/audio/SoundFX.test.ts`.
+- Re-benchmarked in Chrome: Home jumped to ~103 FPS, scrolling Brawler to ~76 FPS (0 frames >33 ms), HUD CPU dropped from 0.98 ms to 0.04 ms/frame, and texture memory dropped to 17.6 MB.

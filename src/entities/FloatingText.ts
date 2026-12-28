@@ -27,7 +27,7 @@ export class FloatingTextPool {
           resolution: TEXT_RESOLUTION,
         })
         .setOrigin(0.5)
-        .setStroke('#1b1226', 12)
+        .setStroke('#1b1226', 8)
         .setDepth(depth)
         .setVisible(false);
       this.labels.push({ text, ageMs: 0, startY: 0, active: false });

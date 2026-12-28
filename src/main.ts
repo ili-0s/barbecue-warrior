@@ -16,7 +16,7 @@ import { ResultsScene } from './scenes/ResultsScene';
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
-  width: CANVAS.width, // 1920 x 1080: 16:9 Full HD base; EXPAND fills wider/taller screens seamlessly with no black bars
+  width: CANVAS.width, // 1280 x 720: 16:9 HD base; EXPAND fills wider/taller screens seamlessly with no black bars
   height: CANVAS.height,
   backgroundColor: '#5bbbe8',
   // Smooth vector-style art, not pixel art: anti-aliased, with sub-pixel positions.

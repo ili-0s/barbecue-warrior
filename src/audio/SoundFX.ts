@@ -1,26 +1,90 @@
 import { FEEL } from '../config';
 import { MutePref } from '../services/mutePref';
+import valleyMusicUrl from './Morning_in_the_Valley.mp3';
 
-// Every sound is made here from oscillators and noise, so the game needs no
-// audio files. Nothing is created per frame: a sound is built only when
-// something happens, and the noise buffer is made once.
+export interface MusicPlayer {
+  loop: boolean;
+  volume: number;
+  muted: boolean;
+  readonly paused: boolean;
+  play(): Promise<void> | void;
+  pause(): void;
+}
+
+export type MusicFactory = (src: string) => MusicPlayer | null;
+
+function defaultMusicFactory(src: string): MusicPlayer | null {
+  if (typeof Audio === 'undefined') return null;
+  try {
+    const audio = new Audio(src);
+    audio.loop = true;
+    audio.preload = 'auto';
+    return audio;
+  } catch {
+    return null;
+  }
+}
+
+// SFX are synthesized on demand with Web Audio, and background music streams
+// from the bundled MP3 track. Nothing is created per frame.
 export class SoundFX {
   private context: AudioContext | null = null;
   private master: GainNode | null = null;
   private noise: AudioBuffer | null = null;
+  private music: MusicPlayer | null = null;
+  private musicEnabled = true;
+  private musicDucked = false;
+  private autoUnlockBound = false;
   private readonly pref: MutePref;
+  private readonly createMusic: MusicFactory;
 
-  constructor(pref: MutePref = new MutePref()) {
+  constructor(pref: MutePref = new MutePref(), createMusic: MusicFactory = defaultMusicFactory) {
     this.pref = pref;
+    this.createMusic = createMusic;
   }
 
   get muted(): boolean {
     return this.pref.isMuted;
   }
 
+  get musicPlaying(): boolean {
+    return this.music !== null && !this.music.paused && !this.music.muted;
+  }
+
+  setMusicEnabled(enabled: boolean) {
+    this.musicEnabled = enabled;
+    if (!enabled) {
+      this.music?.pause();
+      return;
+    }
+    this.syncMusic(true);
+  }
+
+  setMusicDucked(ducked: boolean) {
+    this.musicDucked = ducked;
+    this.applyMusicVolume();
+  }
+
+  bindAutoUnlock() {
+    if (this.autoUnlockBound || typeof window === 'undefined') return;
+    this.autoUnlockBound = true;
+    const onGesture = () => {
+      this.unlock();
+      if (this.musicPlaying) {
+        window.removeEventListener('pointerdown', onGesture);
+        window.removeEventListener('keydown', onGesture);
+      }
+    };
+    window.addEventListener('pointerdown', onGesture, { passive: true });
+    window.addEventListener('keydown', onGesture, { passive: true });
+    // Attempt immediate playback for booth/kiosk browsers with autoplay enabled.
+    this.syncMusic(true);
+  }
+
   toggleMute(): boolean {
     const muted = this.pref.toggle();
     if (this.master) this.master.gain.value = muted ? 0 : FEEL.sound.master;
+    this.syncMusic(!muted);
     if (!muted) this.chime(660, 0.08, 0.12); // a small blip to confirm the sound is back
     return muted;
   }
@@ -29,6 +93,43 @@ export class SoundFX {
   unlock() {
     const context = this.ensure();
     if (context && context.state === 'suspended') void context.resume().catch(() => undefined);
+    this.syncMusic(true);
+  }
+
+  private ensureMusic(): MusicPlayer | null {
+    if (!this.music) {
+      this.music = this.createMusic(valleyMusicUrl);
+      if (this.music) this.music.loop = true;
+    }
+    return this.music;
+  }
+
+  private applyMusicVolume() {
+    if (!this.music) return;
+    const base = FEEL.sound.music;
+    this.music.volume = this.musicDucked ? base * FEEL.sound.musicPausedScale : base;
+    this.music.muted = this.pref.isMuted;
+  }
+
+  private syncMusic(attemptPlay: boolean) {
+    if (!this.musicEnabled || this.pref.isMuted) {
+      if (this.music) {
+        this.music.muted = true;
+        this.music.pause();
+      }
+      return;
+    }
+    const music = this.ensureMusic();
+    if (!music) return;
+    this.applyMusicVolume();
+    if (attemptPlay && music.paused) {
+      try {
+        const result = music.play();
+        if (result && typeof result.catch === 'function') void result.catch(() => undefined);
+      } catch {
+        // Autoplay blocked until the next user gesture.
+      }
+    }
   }
 
   parry() {

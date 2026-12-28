@@ -18,9 +18,9 @@ import {
 } from './ui';
 
 const COLUMNS = 5;
-const CARD = { width: 220, height: 250, gapX: 20, gapY: 24, left: 70, top: 190 };
+const CARD = { width: 147, height: 167, gapX: 13, gapY: 16, left: 47, top: 127 };
 // The fighter stands a little left of the panel centre, so its sword (out front) stays inside the panel.
-const PREVIEW = { x: 1560, y: 490, width: 580, height: 640, fighterX: 1520, feetY: 735, scale: 2.2 };
+const PREVIEW = { x: 1040, y: 327, width: 387, height: 427, fighterX: 1013, feetY: 490, scale: 1.47 };
 
 // Pick any of the 10 ingredients. The choice is cosmetic: everyone has the same stats.
 export class CharacterScene extends Phaser.Scene {
@@ -37,37 +37,37 @@ export class CharacterScene extends Phaser.Scene {
     this.selected = 0;
     this.preview = null;
     addValleyBackdrop(this);
-    addTitle(this, 'CHOOSE YOUR INGREDIENT', 90);
+    addTitle(this, 'CHOOSE YOUR INGREDIENT', 60);
 
     ROSTER.forEach((def, index) => {
       const { x, y } = this.cardCentre(index);
-      drawPanel(this, x, y, CARD.width, CARD.height, { alpha: 0.8, radius: 26, edge: 0x7a5a46, edgeWidth: 3 });
-      this.add.ellipse(x, y + 62, 120, 24, 0x000000, 0.35);
+      drawPanel(this, x, y, CARD.width, CARD.height, { alpha: 0.8, radius: 17, edge: 0x7a5a46, edgeWidth: 2 });
+      this.add.ellipse(x, y + 41, 80, 16, 0x000000, 0.35);
       const { scale } = def.look;
       const art = bodyArt(this, def.id);
-      const height = 150 * scale;
+      const height = 100 * scale;
       this.add
-        .image(x, y + 64, art.key)
+        .image(x, y + 43, art.key)
         .setOrigin(art.originX, art.originY)
         .setDisplaySize((art.width / art.height) * height, height);
-      this.add.text(x, y + 100, def.name, { ...FONT, fontSize: `${SIZE.hint + 2}px`, fontStyle: 'bold', color: CREAM }).setOrigin(0.5);
+      this.add.text(x, y + 67, def.name, { ...FONT, fontSize: `${SIZE.hint + 1}px`, fontStyle: 'bold', color: CREAM }).setOrigin(0.5);
     });
 
     this.frame = this.add.graphics().setDepth(5);
 
     // The big preview: the chosen ingredient with its fencing sword and a stacked shoulder skewer.
-    drawPanel(this, PREVIEW.x, PREVIEW.y, PREVIEW.width, PREVIEW.height, { alpha: 0.82, radius: 36, edgeWidth: 5 });
-    this.add.ellipse(PREVIEW.fighterX, PREVIEW.feetY, 260, 40, 0x000000, 0.35);
+    drawPanel(this, PREVIEW.x, PREVIEW.y, PREVIEW.width, PREVIEW.height, { alpha: 0.82, radius: 24, edgeWidth: 3.5 });
+    this.add.ellipse(PREVIEW.fighterX, PREVIEW.feetY, 173, 27, 0x000000, 0.35);
     this.nameText = this.add
-      .text(PREVIEW.x, PREVIEW.y - PREVIEW.height / 2 + 56, '', { ...FONT, fontSize: `${SIZE.big}px`, fontStyle: 'bold', color: GOLD })
+      .text(PREVIEW.x, PREVIEW.y - PREVIEW.height / 2 + 37, '', { ...FONT, fontSize: `${SIZE.big}px`, fontStyle: 'bold', color: GOLD })
       .setOrigin(0.5)
-      .setStroke('#1b1226', 8);
+      .setStroke('#1b1226', 5);
 
-    addButton(this, PREVIEW.x, 890, 440, 100, 'START', () => this.confirm(), { fontSize: SIZE.heading - 8 });
+    addButton(this, PREVIEW.x, 593, 293, 67, 'START', () => this.confirm(), { fontSize: SIZE.heading - 5 });
 
-    drawPanel(this, SCREEN.width / 2, 1020, 1380, 56, { alpha: 0.6, radius: 28, edgeWidth: 2 });
+    drawPanel(this, SCREEN.width / 2, 680, 920, 37, { alpha: 0.6, radius: 19, edgeWidth: 1.5 });
     this.add
-      .text(SCREEN.width / 2, 1020, 'Arrows / WASD or mouse: choose     Enter / Click: start     Esc: back', {
+      .text(SCREEN.width / 2, 680, 'Arrows / WASD or mouse: choose     Enter / Click: start     Esc: back', {
         ...FONT,
         fontSize: `${SIZE.hint}px`,
         color: MUTED,
@@ -131,14 +131,14 @@ export class CharacterScene extends Phaser.Scene {
   private select(index: number) {
     this.selected = Phaser.Math.Clamp(index, 0, ROSTER.length - 1);
     const { x, y } = this.cardCentre(this.selected);
-    const w = CARD.width + 14;
-    const h = CARD.height + 14;
+    const w = CARD.width + 10;
+    const h = CARD.height + 10;
     this.frame
       .clear()
-      .lineStyle(8, COLOUR.gold, 1)
-      .strokeRoundedRect(x - w / 2, y - h / 2, w, h, 32)
-      .lineStyle(3, 0xffffff, 0.35)
-      .strokeRoundedRect(x - w / 2 + 6, y - h / 2 + 6, w - 12, h - 12, 26);
+      .lineStyle(5, COLOUR.gold, 1)
+      .strokeRoundedRect(x - w / 2, y - h / 2, w, h, 21)
+      .lineStyle(2, 0xffffff, 0.35)
+      .strokeRoundedRect(x - w / 2 + 4, y - h / 2 + 4, w - 8, h - 8, 17);
     this.nameText.setText(ROSTER[this.selected].name);
     this.showPreview();
   }

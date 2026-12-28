@@ -24,15 +24,15 @@ interface BoardData {
 }
 
 // Column layout, in canvas pixels. The Name column is wide enough for 20 characters.
-const TABLE = { x: SCREEN.width / 2, y: 548, width: 1440, height: 800, headerY: 196, firstRowY: 262, rowStep: 66, rowHeight: 58 };
+const TABLE = { x: SCREEN.width / 2, y: 365, width: 960, height: 533, headerY: 131, firstRowY: 175, rowStep: 44, rowHeight: 39 };
 const COLS = {
-  rank: 330,
-  name: 420,
-  nameWidth: 560,
-  icon: 1075,
-  score: 1230,
-  avg: 1420,
-  streak: 1600,
+  rank: 220,
+  name: 280,
+  nameWidth: 373,
+  icon: 717,
+  score: 820,
+  avg: 947,
+  streak: 1067,
 };
 
 interface Row {
@@ -64,8 +64,8 @@ export class LeaderboardScene extends Phaser.Scene {
   create() {
     const { readOnly } = this.data0;
     addValleyBackdrop(this);
-    addTitle(this, 'LEADERBOARD', 84, SIZE.heading + 8);
-    drawPanel(this, TABLE.x, TABLE.y, TABLE.width, TABLE.height, { alpha: 0.86, radius: 40, edgeWidth: 5 });
+    addTitle(this, 'LEADERBOARD', 56, SIZE.heading + 5);
+    drawPanel(this, TABLE.x, TABLE.y, TABLE.width, TABLE.height, { alpha: 0.86, radius: 27, edgeWidth: 3.5 });
 
     const head = (x: number, label: string, originX = 0.5) =>
       this.add
@@ -88,9 +88,9 @@ export class LeaderboardScene extends Phaser.Scene {
       return;
     }
 
-    drawPanel(this, SCREEN.width / 2, 1020, 1100, 56, { alpha: 0.6, radius: 28, edgeWidth: 2 });
+    drawPanel(this, SCREEN.width / 2, 680, 733, 37, { alpha: 0.6, radius: 19, edgeWidth: 1.5 });
     this.add
-      .text(SCREEN.width / 2, 1020, 'Enter / Click: play again     Esc: home', { ...FONT, fontSize: `${SIZE.hint}px`, color: MUTED })
+      .text(SCREEN.width / 2, 680, 'Enter / Click: play again     Esc: home', { ...FONT, fontSize: `${SIZE.hint}px`, color: MUTED })
       .setOrigin(0.5);
     this.input.keyboard!.on('keydown', (event: KeyboardEvent) => {
       if (event.key === 'Escape') this.scene.start('home');
@@ -102,26 +102,26 @@ export class LeaderboardScene extends Phaser.Scene {
 
   private buildRow(index: number): Row {
     const y = TABLE.firstRowY + index * TABLE.rowStep;
-    const left = TABLE.x - TABLE.width / 2 + 36;
-    const width = TABLE.width - 72;
+    const left = TABLE.x - TABLE.width / 2 + 24;
+    const width = TABLE.width - 48;
 
     const bg = this.add.graphics();
-    bg.fillStyle(index % 2 === 0 ? COLOUR.rowA : COLOUR.rowB, 0.9).fillRoundedRect(left, y - TABLE.rowHeight / 2, width, TABLE.rowHeight, 18);
+    bg.fillStyle(index % 2 === 0 ? COLOUR.rowA : COLOUR.rowB, 0.9).fillRoundedRect(left, y - TABLE.rowHeight / 2, width, TABLE.rowHeight, 12);
     const mark = this.add.graphics().setVisible(false);
     mark
       .fillStyle(COLOUR.gold, 0.18)
-      .fillRoundedRect(left, y - TABLE.rowHeight / 2, width, TABLE.rowHeight, 18)
-      .lineStyle(4, COLOUR.gold, 1)
-      .strokeRoundedRect(left, y - TABLE.rowHeight / 2, width, TABLE.rowHeight, 18);
+      .fillRoundedRect(left, y - TABLE.rowHeight / 2, width, TABLE.rowHeight, 12)
+      .lineStyle(3, COLOUR.gold, 1)
+      .strokeRoundedRect(left, y - TABLE.rowHeight / 2, width, TABLE.rowHeight, 12);
 
     const text = (x: number, originX: number, fontStyle = 'bold') =>
-      this.add.text(x, y, '', { ...FONT, fontSize: `${SIZE.body - 2}px`, fontStyle, color: '#ffffff' }).setOrigin(originX, 0.5);
+      this.add.text(x, y, '', { ...FONT, fontSize: `${SIZE.body - 1}px`, fontStyle, color: '#ffffff' }).setOrigin(originX, 0.5);
     return {
       bg,
       mark,
       rank: text(COLS.rank, 0.5),
       name: text(COLS.name, 0),
-      icon: fitIcon(this.add.image(COLS.icon, y, iconTexture(this, 'paneer')), 46).setVisible(false),
+      icon: fitIcon(this.add.image(COLS.icon, y, iconTexture(this, 'paneer')), 31).setVisible(false),
       score: text(COLS.score, 0.5),
       avg: text(COLS.avg, 0.5, 'normal'),
       streak: text(COLS.streak, 0.5, 'normal'),
@@ -156,7 +156,7 @@ export class LeaderboardScene extends Phaser.Scene {
       row.name.setText(entry.name).setColor(colour).setScale(1);
       if (row.name.width > COLS.nameWidth) row.name.setScale(COLS.nameWidth / row.name.width);
       row.icon.setTexture(iconTexture(this, entry.ingredientId));
-      fitIcon(row.icon, 46).setVisible(true);
+      fitIcon(row.icon, 31).setVisible(true);
       row.score.setText(String(entry.score)).setColor(colour);
       row.avg.setText(entry.avgReactionMs === null ? '\u2014' : `${entry.avgReactionMs} ms`).setColor(isNew ? GOLD : CREAM);
       row.streak.setText(String(entry.maxStreak)).setColor(isNew ? GOLD : CREAM);

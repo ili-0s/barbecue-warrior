@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { ART, BRAWLER } from '../config';
 import { backgroundTexture, bake, EMBER_TEXTURE, FLAG_TEXTURE, LANTERN_TEXTURE, sceneryTexture, SHIMMER_TEXTURE, SMOKE_TEXTURE } from './textures';
-import type { BackgroundLayer } from './overrides';
+import { backgroundPngKey, type BackgroundLayer } from './overrides';
 import {
   birdWrapSpan,
   cloudWrapSpan,
@@ -17,12 +17,15 @@ import {
 interface Layer {
   sprite: Phaser.GameObjects.TileSprite;
   parallax: number;
+  top: number;
+  height: number;
 }
 
 interface Drifter {
   sprite: Phaser.GameObjects.Image;
   baseX: number;
   baseY: number;
+  lastFrame?: number;
 }
 
 interface Particle {
@@ -83,7 +86,6 @@ export class Valley {
     this.viewW = scene.scale.width || BRAWLER.viewWidth;
     this.viewH = scene.scale.height || BRAWLER.viewHeight;
     this.refreshOffsets();
-    this.buildFallbackLayers();
     this.skyCap = scene.add.rectangle(0, 0, this.viewW, 1, 0x5bbbe8, 1).setOrigin(0).setScrollFactor(0).setDepth(-1650);
     this.roadCap = scene.add.rectangle(0, 0, this.viewW, 1, 0x966c45, 1).setOrigin(0).setScrollFactor(0).setDepth(-1310);
     this.addLayer('sky_mountains', -1600, ART.parallax.sky_mountains);
@@ -119,12 +121,16 @@ export class Valley {
     }
 
     const birdSpan = birdWrapSpan(this.viewW, ART.birds.frameWidth);
+    const birdFrame = flapFrame(this.clockMs, ART.birds.flapPeriodMs);
     for (let i = 0; i < this.birds.length; i++) {
       const bird = this.birds[i];
       const drift = (this.clockMs / 1000) * ART.birds.driftPxPerSecond;
       bird.sprite.x = wrap(bird.baseX - scrollX * ART.birds.parallax + drift, birdSpan) - ART.birds.frameWidth / 2;
       bird.sprite.y = this.extraY + bird.baseY + Math.sin(this.clockMs / ART.birds.bobPeriodMs + i * 2) * ART.birds.bobAmplitudePx;
-      bird.sprite.setFrame(flapFrame(this.clockMs, ART.birds.flapPeriodMs) === 0 ? 'flap-up' : 'flap-down');
+      if (bird.lastFrame !== birdFrame) {
+        bird.lastFrame = birdFrame;
+        bird.sprite.setFrame(birdFrame === 0 ? 'flap-up' : 'flap-down');
+      }
     }
 
     this.updateShimmer(frame);
@@ -172,50 +178,64 @@ export class Valley {
   private applyViewportSize(): void {
     this.refreshOffsets();
     for (let i = 0; i < this.layers.length; i++) {
-      const sprite = this.layers[i].sprite;
-      sprite.setPosition(0, this.extraY);
-      sprite.setSize(this.viewW, BRAWLER.viewHeight);
+      const layer = this.layers[i];
+      layer.sprite.setPosition(0, this.extraY + layer.top);
+      layer.sprite.setSize(this.viewW, layer.height);
+      layer.sprite.tilePositionY = layer.top;
     }
     this.skyCap.setPosition(0, 0).setSize(this.viewW, this.extraY + 4).setVisible(this.extraY > 0);
     this.roadCap.setPosition(0, this.extraY + BRAWLER.viewHeight - 4).setSize(this.viewW, this.extraY + 8).setVisible(this.extraY > 0);
   }
 
-  private buildFallbackLayers(): void {
+  private buildFallbackLayer(layer: BackgroundLayer): void {
     const size = BRAWLER.viewWidth;
     const height = BRAWLER.viewHeight;
-    bake(this.scene, FALLBACK_LAYERS.sky_mountains, size, height, (g) => {
-      const bands = [0x5bbbe8, 0x8cdaf0, 0xd7f2dc, 0xfde3b0];
-      for (let i = 0; i < bands.length; i++) g.fillStyle(bands[i], 1).fillRect(0, i * 270, size, 271);
-      g.fillStyle(0xfff7cc, 0.9).fillCircle(1630, 158, 68);
-      g.fillStyle(0x7c9cb2, 1).fillTriangle(0, 455, 545, 214, 1080, 455).fillTriangle(860, 455, 1335, 205, 1920, 455);
-    });
-    bake(this.scene, FALLBACK_LAYERS.mid_hills_trees, size, height, (g) => {
-      g.fillStyle(0x74b572, 1).fillRect(0, 420, size, 150);
-      for (let x = 20; x < size; x += 90) {
-        g.fillStyle(x % 180 === 20 ? 0x2b5e46 : 0x3e7d57, 1);
-        g.fillTriangle(x, 495, x + 28, 395, x + 56, 495);
-      }
-    });
-    bake(this.scene, FALLBACK_LAYERS.river_bank, size, height, (g) => {
-      g.fillStyle(0x5fa65b, 1).fillRect(0, 505, size, 175);
-      g.fillStyle(0x42adbf, 1).fillRect(0, 536, size, 106);
-      g.lineStyle(5, 0xc8f6f2, 0.55);
-      for (let x = 20; x < size; x += 180) g.lineBetween(x, 580, x + 92, 580);
-    });
-    bake(this.scene, FALLBACK_LAYERS.road_floor, size, height, (g) => {
-      g.fillStyle(0xc69b6c, 1).fillRect(0, 664, size, height - 664);
-      g.fillStyle(0xdfd0b2, 1).fillRect(0, 658, size, 16);
-    });
+    const s = size / 1920;
+    if (layer === 'sky_mountains') {
+      bake(this.scene, FALLBACK_LAYERS.sky_mountains, size, height, (g) => {
+        const bands = [0x5bbbe8, 0x8cdaf0, 0xd7f2dc, 0xfde3b0];
+        for (let i = 0; i < bands.length; i++) g.fillStyle(bands[i], 1).fillRect(0, i * 180, size, 181);
+        g.fillStyle(0xfff7cc, 0.9).fillCircle(1630 * s, 158 * s, 68 * s);
+        g.fillStyle(0x7c9cb2, 1)
+          .fillTriangle(0, 455 * s, 545 * s, 214 * s, 1080 * s, 455 * s)
+          .fillTriangle(860 * s, 455 * s, 1335 * s, 205 * s, 1920 * s, 455 * s);
+      });
+    } else if (layer === 'mid_hills_trees') {
+      bake(this.scene, FALLBACK_LAYERS.mid_hills_trees, size, height, (g) => {
+        g.fillStyle(0x74b572, 1).fillRect(0, 420 * s, size, 150 * s);
+        for (let x = 20; x < 1920; x += 90) {
+          g.fillStyle(x % 180 === 20 ? 0x2b5e46 : 0x3e7d57, 1);
+          g.fillTriangle(x * s, 495 * s, (x + 28) * s, 395 * s, (x + 56) * s, 495 * s);
+        }
+      });
+    } else if (layer === 'river_bank') {
+      bake(this.scene, FALLBACK_LAYERS.river_bank, size, height, (g) => {
+        g.fillStyle(0x5fa65b, 1).fillRect(0, 505 * s, size, 175 * s);
+        g.fillStyle(0x42adbf, 1).fillRect(0, 536 * s, size, 106 * s);
+        g.lineStyle(3, 0xc8f6f2, 0.55);
+        for (let x = 20; x < 1920; x += 180) g.lineBetween(x * s, 580 * s, (x + 92) * s, 580 * s);
+      });
+    } else {
+      bake(this.scene, FALLBACK_LAYERS.road_floor, size, height, (g) => {
+        g.fillStyle(0xc69b6c, 1).fillRect(0, 664 * s, size, height - 664 * s);
+        g.fillStyle(0xdfd0b2, 1).fillRect(0, 658 * s, size, 12);
+      });
+    }
   }
 
   private addLayer(layer: BackgroundLayer, depth: number, parallax: number): void {
-    const key = backgroundTexture(this.scene, layer) ?? FALLBACK_LAYERS[layer];
+    const loaded = backgroundTexture(this.scene, layer);
+    if (!loaded) this.buildFallbackLayer(layer);
+    const key = loaded ?? FALLBACK_LAYERS[layer];
+    const isCustomPng = loaded === backgroundPngKey(layer);
+    const band = isCustomPng ? { top: 0, height: BRAWLER.viewHeight } : ART.layerBands[layer];
     const sprite = this.scene.add
-      .tileSprite(0, this.extraY, this.viewW, BRAWLER.viewHeight, key)
+      .tileSprite(0, this.extraY + band.top, this.viewW, band.height, key)
       .setOrigin(0)
       .setScrollFactor(0)
       .setDepth(depth);
-    this.layers.push({ sprite, parallax });
+    sprite.tilePositionY = band.top;
+    this.layers.push({ sprite, parallax, top: band.top, height: band.height });
   }
 
   private createClouds(): void {
@@ -255,7 +275,7 @@ export class Valley {
       const flag = this.scene.add
         .image(point.x, point.y, FLAG_TEXTURE)
         .setOrigin(0.5, 0)
-        .setDisplaySize(32, 36)
+        .setDisplaySize(21, 24)
         .setTint(FLAG_COLOURS[i % FLAG_COLOURS.length]);
       parts.push(flag);
       this.flags.push({ sprite: flag, x: point.x, y: point.y, phase: i * 0.9 });
@@ -263,7 +283,7 @@ export class Valley {
     for (let i = 0; i < 2; i++) {
       const x = (i === 0 ? -1 : 1) * ART.stall.lanternOffsetX;
       const y = ART.stall.lanternOffsetY;
-      const glow = this.scene.add.image(x, y, LANTERN_TEXTURE).setDisplaySize(86, 86);
+      const glow = this.scene.add.image(x, y, LANTERN_TEXTURE).setDisplaySize(57, 57);
       parts.push(glow);
       this.lanterns.push({ sprite: glow, phase: i * Math.PI });
     }

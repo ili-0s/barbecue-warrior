@@ -29,7 +29,7 @@ export class DuelScene extends Phaser.Scene {
 
     // The duel is drawn for 960x540; zoom to fill the viewport cleanly under EXPAND.
     const fitDuel = () => {
-      const zoom = Math.min((this.scale.width || 1920) / 960, (this.scale.height || 1080) / 540);
+      const zoom = Math.min((this.scale.width || 1280) / 960, (this.scale.height || 720) / 540);
       this.cameras.main.setBackgroundColor('#1d1411').setZoom(zoom).centerOn(480, 270);
     };
     fitDuel();
