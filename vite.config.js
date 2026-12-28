@@ -1,5 +1,6 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { defineConfig } from 'vite';
 
 const virtualId = 'virtual:art-overrides';
 const resolvedVirtualId = `\0${virtualId}`;
@@ -66,4 +67,7 @@ function artOverrides() {
 }
 
 // './' makes the built game work from any folder, including an itch.io upload.
-export default { base: './', plugins: [artOverrides()] };
+export default defineConfig({
+  base: './',
+  plugins: [artOverrides()],
+});
