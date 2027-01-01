@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { CANVAS } from './config';
+import { CANVAS, RENDER_SCALE } from './config';
 import { DuelScene } from './DuelScene';
 import { BootScene } from './scenes/BootScene';
 import { BrawlerScene } from './scenes/BrawlerScene';
@@ -16,9 +16,9 @@ import { ResultsScene } from './scenes/ResultsScene';
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
-  width: CANVAS.width, // 1280 x 720: 16:9 HD base; EXPAND fills wider/taller screens seamlessly with no black bars
-  height: CANVAS.height,
-  backgroundColor: '#5bbbe8',
+  width: Math.round(CANVAS.width * RENDER_SCALE), // 1920 x 1080 native HD canvas; scenes zoom 1.5x over 1280x720 design units
+  height: Math.round(CANVAS.height * RENDER_SCALE),
+  backgroundColor: '#050812',
   // Smooth vector-style art, not pixel art: anti-aliased, with sub-pixel positions.
   render: { pixelArt: false, antialias: true, roundPixels: false },
   scale: { mode: Phaser.Scale.EXPAND, autoCenter: Phaser.Scale.CENTER_BOTH },

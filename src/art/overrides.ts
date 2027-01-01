@@ -1,15 +1,17 @@
 import { ROSTER } from '../data/roster';
+import { WARRIORS } from '../data/warriors';
 
 export type BackgroundLayer = 'sky_mountains' | 'mid_hills_trees' | 'river_bank' | 'road_floor';
-export type PropName = 'fencing_sword' | 'shoulder_skewer';
+export type PropName = 'katana' | 'shoulder_skewer';
 export type UiName = 'heart' | 'heart_empty' | 'special_badge' | 'go_arrow' | 'sound_on' | 'sound_off';
-export type SceneryName = 'bird' | 'tandoor_stall' | 'cloud';
+export type SceneryName = 'bird' | 'camper_van' | 'cloud';
 
 const INGREDIENT_IDS = new Set(ROSTER.map((ingredient) => ingredient.id));
+const WARRIOR_IDS = new Set<string>(WARRIORS.map((warrior) => warrior.id));
 const BACKGROUND_LAYERS = new Set<BackgroundLayer>(['sky_mountains', 'mid_hills_trees', 'river_bank', 'road_floor']);
-const PROP_NAMES = new Set<PropName>(['fencing_sword', 'shoulder_skewer']);
+const PROP_NAMES = new Set<PropName>(['katana', 'shoulder_skewer']);
 const UI_NAMES = new Set<UiName>(['heart', 'heart_empty', 'special_badge', 'go_arrow', 'sound_on', 'sound_off']);
-const SCENERY_NAMES = new Set<SceneryName>(['bird', 'tandoor_stall', 'cloud']);
+const SCENERY_NAMES = new Set<SceneryName>(['bird', 'camper_van', 'cloud']);
 
 export function validIngredientNames(names: readonly string[]): Set<string> {
   return new Set(names.filter((name) => {
@@ -22,6 +24,13 @@ export function validIngredientSvgNames(names: readonly string[]): Set<string> {
   return new Set(names.filter((name) => {
     const icon = name.endsWith('-icon') ? name.slice(0, -5) : name;
     return INGREDIENT_IDS.has(icon);
+  }));
+}
+
+export function validWarriorNames(names: readonly string[]): Set<string> {
+  return new Set(names.filter((name) => {
+    const icon = name.endsWith('-icon') ? name.slice(0, -5) : name;
+    return WARRIOR_IDS.has(icon);
   }));
 }
 
@@ -65,6 +74,22 @@ export function iconSvgKey(id: string): string {
   return `ingredient-icon-svg:${INGREDIENT_IDS.has(id) ? id : ROSTER[0].id}`;
 }
 
+export function warriorProceduralBodyKey(id: string): string {
+  return `warrior-body:${WARRIOR_IDS.has(id) ? id : WARRIORS[0].id}`;
+}
+
+export function warriorBodyPngKey(id: string): string {
+  return `warrior-png:${WARRIOR_IDS.has(id) ? id : WARRIORS[0].id}`;
+}
+
+export function warriorBodySvgKey(id: string): string {
+  return `warrior-svg:${WARRIOR_IDS.has(id) ? id : WARRIORS[0].id}`;
+}
+
+export function warriorIconSvgKey(id: string): string {
+  return `warrior-icon-svg:${WARRIOR_IDS.has(id) ? id : WARRIORS[0].id}`;
+}
+
 export function propSvgKey(name: PropName): string {
   return `prop-svg:${name}`;
 }
@@ -99,6 +124,20 @@ export function pickIconKey(id: string, pngNames: readonly string[], svgNames: r
   if (validPngs.has(id)) return bodyPngKey(id);
   if (validSvgs.has(id) || validSvgs.has(`${id}-icon`)) return iconSvgKey(id);
   return proceduralIconKey(id);
+}
+
+export function pickWarriorBodyKey(id: string, pngNames: readonly string[], svgNames: readonly string[] = []): string {
+  const validPngs = validWarriorNames(pngNames);
+  const validSvgs = validWarriorNames(svgNames);
+  if (validPngs.has(id)) return warriorBodyPngKey(id);
+  return validSvgs.has(id) ? warriorBodySvgKey(id) : warriorProceduralBodyKey(id);
+}
+
+export function pickWarriorIconKey(id: string, pngNames: readonly string[], svgNames: readonly string[] = []): string {
+  const validPngs = validWarriorNames(pngNames);
+  const validSvgs = validWarriorNames(svgNames);
+  if (validPngs.has(id)) return warriorBodyPngKey(id);
+  return validSvgs.has(id) ? warriorIconSvgKey(id) : warriorProceduralBodyKey(id);
 }
 
 export function pickBackground(layer: BackgroundLayer, pngNames: readonly string[], svgNames: readonly string[] = []): string | null {

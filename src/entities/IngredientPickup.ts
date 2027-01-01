@@ -21,8 +21,8 @@ export class IngredientPickup {
     this.y = y;
     this.ingredient = ingredient;
 
-    const shadow = scene.add.ellipse(0, 0, 40, 10, 0x000000, 0.35);
-    this.glow = scene.add.circle(0, -16, 26, 0xffe08a, 0.35);
+    const shadow = scene.add.ellipse(0, 0, 42, 10, 0x000000, 0.55);
+    this.glow = scene.add.circle(0, -16, 26, 0xf97316, 0.42);
     this.chunk = fitIcon(scene.add.image(0, -16, iconKey), 30);
 
     // Depth works as it does for fighters: lower on the screen is in front.

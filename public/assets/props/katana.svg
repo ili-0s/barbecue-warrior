@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="196" height="44" viewBox="0 0 196 44">
+  <defs>
+    <linearGradient id="kBladeTop" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8b9bb0"/>
+      <stop offset="50%" stop-color="#b8c7d9"/>
+      <stop offset="100%" stop-color="#e2edf8"/>
+    </linearGradient>
+    <linearGradient id="kBladeEdge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d8e3f0"/>
+      <stop offset="60%" stop-color="#f2f7fc"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+    <linearGradient id="kTsuba" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f0b44c"/>
+      <stop offset="50%" stop-color="#8a6024"/>
+      <stop offset="100%" stop-color="#2c221a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Forged curved Katana blade (pivot grip at x=36, y=24) -->
+  <path d="M52 21 Q124 20 186 11 L194 14 Q188 21 178 23 Q118 29 52 28 Z" fill="url(#kBladeTop)" stroke="#0d1118" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- Honed razor lower edge + undulating hamon temper line -->
+  <path d="M54 25 Q122 26 184 18 L191 15 Q186 21 177 23 Q118 28.5 54 27.5 Z" fill="url(#kBladeEdge)"/>
+  <path d="M56 24.5 Q70 22.5 84 24.5 T112 24 T140 22.5 T168 19.5 T186 15" fill="none" stroke="#ffffff" stroke-width="1.4" opacity="0.85"/>
+  <!-- Blood groove (bo-hi) shadow line -->
+  <path d="M58 22.2 Q122 21 176 14" fill="none" stroke="#516073" stroke-width="1.3" opacity="0.8"/>
+
+  <!-- Brass habaki blade collar -->
+  <path d="M47 20 L55 20.5 L55 28.5 L47 29 Z" fill="#d49b3c" stroke="#0d1118" stroke-width="2.2" stroke-linejoin="round"/>
+
+  <!-- Ornate iron-and-gold tsuba handguard -->
+  <rect x="42" y="10" width="7" height="28" rx="3.2" fill="url(#kTsuba)" stroke="#0d1118" stroke-width="2.4"/>
+  <line x1="45.5" y1="14" x2="45.5" y2="34" stroke="#ffe19e" stroke-width="1.1" opacity="0.7"/>
+
+  <!-- Wrapped tsuka hilt (black & crimson diamond ito) -->
+  <path d="M8 20.5 L42 20 L42 28.5 L8 28 Z" fill="#181c24" stroke="#0d1118" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M12 21 L17 28 L22 21 L27 28 L32 21 L37 28 M12 28 L17 21 L22 28 L27 21 L32 28 L37 21" fill="none" stroke="#c8372d" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Kashira pommel cap -->
+  <rect x="4" y="19.5" width="6.5" height="9.5" rx="2.5" fill="#d49b3c" stroke="#0d1118" stroke-width="2.2"/>
+</svg>

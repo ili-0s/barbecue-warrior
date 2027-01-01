@@ -60,9 +60,10 @@ describe('floatLook', () => {
 });
 
 describe('labels', () => {
-  it('formats the pickup and parry text', () => {
+  it('formats the pickup and parry text with optional skill points', () => {
     expect(pickupLabel('Paneer')).toBe('+1 PANEER');
-    expect(pickupLabel('Chicken Tikka')).toBe('+1 CHICKEN TIKKA');
+    expect(pickupLabel('Chicken Tikka', 180)).toBe('+1 CHICKEN TIKKA  +180');
     expect(parryLabel(209.6)).toBe('PARRY! 210ms');
+    expect(parryLabel(209.6, 350)).toBe('PARRY! 210ms  +350');
   });
 });

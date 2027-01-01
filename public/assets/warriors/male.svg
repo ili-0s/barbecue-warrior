@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="160" viewBox="0 0 128 160">
+  <defs>
+    <linearGradient id="mSkin" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#dca680"/>
+      <stop offset="65%" stop-color="#c48a64"/>
+      <stop offset="100%" stop-color="#9e6746"/>
+    </linearGradient>
+    <linearGradient id="mHair" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#273142"/>
+      <stop offset="55%" stop-color="#141923"/>
+      <stop offset="100%" stop-color="#0b0e14"/>
+    </linearGradient>
+    <linearGradient id="mJacket" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4d634f"/>
+      <stop offset="55%" stop-color="#354738"/>
+      <stop offset="100%" stop-color="#1f2b22"/>
+    </linearGradient>
+    <linearGradient id="mPants" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#313946"/>
+      <stop offset="100%" stop-color="#1a1f28"/>
+    </linearGradient>
+    <linearGradient id="mBoot" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4e3528"/>
+      <stop offset="100%" stop-color="#261812"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Grounded boot soles (anchor: x=64, bottom y=152) -->
+  <ellipse cx="46" cy="147" rx="10" ry="5" fill="#181210" stroke="#0b0e14" stroke-width="2.5"/>
+  <ellipse cx="82" cy="147" rx="10" ry="5" fill="#181210" stroke="#0b0e14" stroke-width="2.5"/>
+
+  <!-- Hiking boots & trekking cargo pants -->
+  <path d="M44 102 L58 102 L56 138 L40 138 Z" fill="url(#mPants)" stroke="#0b0e14" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M68 102 L84 102 L88 138 L72 138 Z" fill="url(#mPants)" stroke="#0b0e14" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Knee reinforcements & cargo pocket -->
+  <rect x="43" y="114" width="12" height="9" rx="2" fill="#232a35" stroke="#0b0e14" stroke-width="1.8"/>
+  <rect x="73" y="114" width="12" height="9" rx="2" fill="#232a35" stroke="#0b0e14" stroke-width="1.8"/>
+  <path d="M38 133 L56 133 L57 146 L35 146 Z" fill="url(#mBoot)" stroke="#0b0e14" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M72 133 L90 133 L94 146 L72 146 Z" fill="url(#mBoot)" stroke="#0b0e14" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M43 137 L53 137 M77 137 L87 137" stroke="#c8925a" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Rugged overland camping backpack behind torso -->
+  <rect x="23" y="57" width="23" height="39" rx="7" fill="#3a3326" stroke="#0b0e14" stroke-width="3"/>
+  <rect x="25" y="52" width="19" height="10" rx="5" fill="#594a36" stroke="#0b0e14" stroke-width="2.4"/>
+  <rect x="24" y="70" width="20" height="5" rx="1.5" fill="#1e1b17" stroke="#0b0e14" stroke-width="1.6"/>
+  <rect x="30" y="69" width="6" height="7" rx="1" fill="#d9a156" stroke="#0b0e14" stroke-width="1.4"/>
+  <path d="M26 60 L26 90" stroke="#7d8f9e" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/>
+
+  <!-- Back arm in camping sleeve -->
+  <path d="M40 62 L30 88 L39 94 L49 74 Z" fill="#27362b" stroke="#0b0e14" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="34" cy="92" r="5.5" fill="#222731" stroke="#0b0e14" stroke-width="2.5"/>
+
+  <!-- Rugged outdoor camping field jacket torso -->
+  <path d="M40 58 C44 52 84 52 88 59 L90 103 L38 103 Z" fill="url(#mJacket)" stroke="#0b0e14" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Inner dark camp henley shirt & crimson-rust camp scarf/collar -->
+  <path d="M58 55 L74 55 L71 99 L61 99 Z" fill="#1b2029" stroke="#0b0e14" stroke-width="2.2"/>
+  <path d="M49 54 C57 63 74 64 81 55 L78 65 C69 70 57 69 48 63 Z" fill="#b83b28" stroke="#0b0e14" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- Backpack harness strap & chest buckle -->
+  <path d="M46 56 L51 101 M81 56 L77 101" stroke="#1b1f26" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M46 56 L51 101 M81 56 L77 101" stroke="#536073" stroke-width="1.4" stroke-linecap="round"/>
+  <rect x="47" y="75" width="33" height="5" rx="2" fill="#2a313d" stroke="#0b0e14" stroke-width="1.8"/>
+  <rect x="61" y="74" width="6" height="7" rx="1" fill="#e87a3e" stroke="#0b0e14" stroke-width="1.5"/>
+  <!-- Tactical camp utility belt & pouches -->
+  <rect x="38" y="96" width="52" height="9" rx="2" fill="#2b211b" stroke="#0b0e14" stroke-width="2.5"/>
+  <rect x="42" y="94" width="11" height="12" rx="2" fill="#463529" stroke="#0b0e14" stroke-width="2"/>
+  <rect x="61" y="96" width="8" height="9" rx="1" fill="#d9a156" stroke="#0b0e14" stroke-width="1.8"/>
+  <rect x="76" y="94" width="10" height="12" rx="2" fill="#463529" stroke="#0b0e14" stroke-width="2"/>
+  <!-- Moonlight rim on back shoulder & campfire rim on front jacket edge -->
+  <path d="M41 62 L40 93" stroke="#6d93b8" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>
+  <path d="M87 63 L88 94" stroke="#ff8e47" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
+
+  <!-- Neck & chiseled head -->
+  <rect x="57" y="48" width="15" height="12" rx="4" fill="#b47b57" stroke="#0b0e14" stroke-width="2.5"/>
+  <path d="M49 26 C49 17 81 17 83 28 L84 44 C84 51 76 56 66 56 C55 56 49 50 49 42 Z" fill="url(#mSkin)" stroke="#0b0e14" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Subtle jawline shadow & campfire highlight -->
+  <path d="M51 44 C56 53 74 54 81 47" fill="none" stroke="#855136" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+  <path d="M82 30 L82 44" stroke="#ffb37a" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
+
+  <!-- Sharp windswept dark hair -->
+  <path d="M46 37 C43 22 53 11 68 12 C81 12 89 20 87 31 L81 26 L75 30 L68 23 L60 29 L53 26 L51 39 Z" fill="url(#mHair)" stroke="#0b0e14" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M55 17 C64 14 74 15 81 20" fill="none" stroke="#536b8c" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+
+  <!-- Focused warrior eyes (matching WARRIOR_FACE_DATA.male) -->
+  <ellipse id="eye-left" cx="62" cy="39" rx="3.4" ry="2.7" fill="#0d1118"/>
+  <ellipse id="eye-right" cx="76" cy="39" rx="3.4" ry="2.7" fill="#0d1118"/>
+  <circle cx="63" cy="38.2" r="1.1" fill="#e2f1ff"/>
+  <circle cx="77" cy="38.2" r="1.1" fill="#e2f1ff"/>
+  <!-- Sharp determined brows & grim set mouth -->
+  <path d="M57 34 L66 36 M72 36 L81 34" stroke="#0d1118" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M64 48 L74 47.5" stroke="#5c3322" stroke-width="2.3" stroke-linecap="round"/>
+
+  <!-- Clean front jacket shoulder cap (articulated sword arm attaches in BrawlerFighter) -->
+  <path d="M77 58 C86 58 91 65 89 75 L78 75 Z" fill="url(#mJacket)" stroke="#0b0e14" stroke-width="2.8" stroke-linejoin="round"/>
+</svg>

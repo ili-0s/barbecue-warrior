@@ -44,10 +44,12 @@ export function floatLook(ageMs: number, lifeMs: number, risePx: number, popMs: 
   return { rise, alpha, scale };
 }
 
-export function pickupLabel(name: string): string {
-  return `+1 ${name.toUpperCase()}`;
+export function pickupLabel(name: string, points?: number): string {
+  const base = `+1 ${name.toUpperCase()}`;
+  return points && points > 0 ? `${base}  +${Math.round(points)}` : base;
 }
 
-export function parryLabel(reactionMs: number): string {
-  return `PARRY! ${Math.round(reactionMs)}ms`;
+export function parryLabel(reactionMs: number, points?: number): string {
+  const base = `PARRY! ${Math.round(reactionMs)}ms`;
+  return points && points > 0 ? `${base}  +${Math.round(points)}` : base;
 }

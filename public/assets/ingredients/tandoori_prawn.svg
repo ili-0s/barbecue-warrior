@@ -1,30 +1,41 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="160" viewBox="0 0 128 160">
   <defs>
-    <radialGradient id="prawn-body" cx="40%" cy="35%" r="70%">
-      <stop offset="0" stop-color="#ffc38f"/>
-      <stop offset="0.5" stop-color="#f27a46"/>
-      <stop offset="1" stop-color="#bf3c22"/>
-    </radialGradient>
-    <linearGradient id="prawn-tail" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f25e33"/>
-      <stop offset="1" stop-color="#a82616"/>
+    <linearGradient id="prBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e04f26"/>
+      <stop offset="55%" stop-color="#992b18"/>
+      <stop offset="100%" stop-color="#3b0c09"/>
+    </linearGradient>
+    <linearGradient id="prTail" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a81d1d"/>
+      <stop offset="100%" stop-color="#290708"/>
     </linearGradient>
   </defs>
-  <ellipse cx="50" cy="147" rx="10" ry="5" fill="#704228" stroke="#4a2a1a" stroke-width="3.5"/>
-  <ellipse cx="78" cy="147" rx="10" ry="5" fill="#704228" stroke="#4a2a1a" stroke-width="3.5"/>
-  <path d="M84 44C93 30 106 24 114 27M92 50C103 40 112 38 118 42" fill="none" stroke="#c94624" stroke-width="3.5" stroke-linecap="round"/>
-  <path d="M52 128C40 138 24 139 18 131C23 123 32 119 42 120C32 114 23 108 24 100C34 99 44 105 52 116Z" fill="url(#prawn-tail)" stroke="#4a2a1a" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M64 38C90 38 106 54 104 78C103 95 92 106 76 108C66 109 62 116 68 122C75 129 73 142 58 143C38 144 26 128 28 104C29 66 42 38 64 38Z" fill="url(#prawn-body)" stroke="#4a2a1a" stroke-width="4.5" stroke-linejoin="round"/>
-  <path d="M35 66Q48 72 56 80M30 88Q45 91 56 96M33 110Q46 109 56 112" fill="none" stroke="#a63218" stroke-width="4.5" stroke-linecap="round" opacity="0.78"/>
-  <path d="M38 56C35 66 34 78 36 88" fill="none" stroke="#ffe5cc" stroke-width="5.5" stroke-linecap="round" opacity="0.75"/>
-  <circle cx="48" cy="126" r="2.4" fill="#ffe5cc" opacity="0.65"/>
-  <ellipse cx="57" cy="82" rx="6" ry="3.6" fill="#ff9ca6" opacity="0.68"/>
-  <ellipse cx="92" cy="82" rx="6" ry="3.6" fill="#ff9ca6" opacity="0.68"/>
-  <ellipse id="eye-left" cx="66" cy="72" rx="4.8" ry="6" fill="#2c1810"/>
-  <ellipse id="eye-right" cx="84" cy="72" rx="4.8" ry="6" fill="#2c1810"/>
-  <circle cx="64.5" cy="70" r="2" fill="#ffffff"/>
-  <circle cx="67.5" cy="74.2" r="0.9" fill="#ffffff"/>
-  <circle cx="82.5" cy="70" r="2" fill="#ffffff"/>
-  <circle cx="85.5" cy="74.2" r="0.9" fill="#ffffff"/>
-  <path d="M71 83Q75 88 80 83" fill="none" stroke="#4a2a1a" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- Grounded spiked crustacean feet (anchor: x=64, bottom y=152) -->
+  <ellipse cx="48" cy="147" rx="10" ry="5" fill="#1f0807" stroke="#0a0404" stroke-width="2.6"/>
+  <ellipse cx="80" cy="147" rx="10" ry="5" fill="#1f0807" stroke="#0a0404" stroke-width="2.6"/>
+
+  <!-- Wicked serrated tail blades curving up behind -->
+  <path d="M44 134 C16 126 10 92 22 68 L8 56 L28 58 L18 40 L38 54 C30 82 36 106 54 118 Z" fill="url(#prTail)" stroke="#0a0404" stroke-width="3.4" stroke-linejoin="round"/>
+  <!-- Long jagged antennae whips -->
+  <path d="M76 32 C94 14 110 12 122 18 M68 34 C82 10 96 6 112 8" fill="none" stroke="#ff6b35" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- Armored curved crimson Tandoori Prawn predator -->
+  <path d="M40 44 C56 26 92 28 106 54 C116 74 108 104 92 126 C78 144 48 144 38 128 C28 112 34 86 48 76 C36 66 32 54 40 44 Z" fill="url(#prBody)" stroke="#0a0404" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Armored shell plate ribs with dark char edges -->
+  <path d="M36 86 Q68 82 104 94 M38 108 Q68 104 96 116 M48 48 Q74 44 102 60" fill="none" stroke="#1f0706" stroke-width="4" stroke-linecap="round"/>
+  <path d="M48 48 Q74 44 102 60" fill="none" stroke="#ff8547" stroke-width="1.4" stroke-linecap="round" opacity="0.65"/>
+
+  <!-- Predator glowing gold eyes -->
+  <path d="M53 63 L73 69 L71 77 L54 75 Z" fill="#140404"/>
+  <path d="M75 69 L95 63 L93 75 L76 77 Z" fill="#140404"/>
+  <ellipse id="eye-left" cx="64" cy="70" rx="5.2" ry="3.1" fill="#ffd166"/>
+  <ellipse id="eye-right" cx="84" cy="70" rx="5.2" ry="3.1" fill="#ffd166"/>
+  <circle cx="66" cy="70" r="1.6" fill="#4f0000"/>
+  <circle cx="86" cy="70" r="1.6" fill="#4f0000"/>
+  <path d="M50 58 L73 68 M75 68 L98 58" stroke="#0a0404" stroke-width="4.8" stroke-linecap="round"/>
+
+  <!-- Serrated mandibles / fangs -->
+  <path d="M52 94 L64 90 L76 93 L90 88 L94 104 L76 109 L56 105 Z" fill="#170304" stroke="#0a0404" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M56 94 L62 104 L67 93 M79 92 L85 103 L90 91" fill="#fff2db" stroke="#0a0404" stroke-width="1.6" stroke-linejoin="round"/>
 </svg>

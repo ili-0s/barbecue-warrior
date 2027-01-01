@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { ROSTER } from '../data/roster';
-import { faceData, SVG_FEET, svgToLocal } from './CharacterArt';
+import { WARRIORS } from '../data/warriors';
+import { faceData, SVG_FEET, svgToLocal, warriorFaceData } from './CharacterArt';
 
 const ingredientSvgs = import.meta.glob('../../public/assets/ingredients/*.svg', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+}) as Record<string, string>;
+const warriorSvgs = import.meta.glob('../../public/assets/warriors/*.svg', {
   eager: true,
   query: '?raw',
   import: 'default',
@@ -69,7 +75,7 @@ function expectHorizontalSeam(source: string, name: string) {
 }
 
 describe('bundled SVG art', () => {
-  it('includes a correctly sized, face-tagged SVG for every roster ingredient', () => {
+  it('includes a correctly sized, face-tagged SVG for every evil roster ingredient', () => {
     expect(Object.keys(ingredientSvgs).map(fileName).sort()).toEqual(ROSTER.map(({ id }) => id).sort());
     expect(SVG_FEET).toEqual({ x: 64, y: 152 });
     expect(svgToLocal(SVG_FEET)).toEqual({ x: 0, y: 0 });
@@ -93,8 +99,29 @@ describe('bundled SVG art', () => {
     }
   });
 
-  it('includes valid fixed-size SVGs for both props and all six UI icons', () => {
-    expect(Object.keys(propSvgs).map(fileName).sort()).toEqual(['fencing_sword', 'shoulder_skewer']);
+  it('includes correctly sized, face-tagged SVGs for both playable human campers', () => {
+    expect(Object.keys(warriorSvgs).map(fileName).sort()).toEqual(WARRIORS.map(({ id }) => id).sort());
+    for (const { id } of WARRIORS) {
+      const source = sourceByName(warriorSvgs, id);
+      expectSvgSize(source, id);
+      expect(source, `${id}: standard 128x160 viewBox`).toMatch(/<svg\b[^>]*width="128"[^>]*height="160"[^>]*viewBox="0 0 128 160"/);
+      expectSvgIsWellFormed(source, id);
+      const feet = [...source.matchAll(/<ellipse cx="([0-9.]+)" cy="([0-9.]+)" rx="10" ry="5"/g)];
+      expect(feet, `${id}: two boots aligned to the anchor`).toHaveLength(2);
+      expect(feet.map((foot) => Number(foot[2]) + 5)).toEqual([SVG_FEET.y, SVG_FEET.y]);
+      expect((Number(feet[0][1]) + Number(feet[1][1])) / 2).toBe(SVG_FEET.x);
+
+      const face = warriorFaceData(id)!;
+      for (const [eye, point] of [['eye-left', face.leftEye], ['eye-right', face.rightEye]] as const) {
+        const values = source.match(new RegExp(`<ellipse\\s+id="${eye}"\\s+cx="([0-9.]+)"\\s+cy="([0-9.]+)"`));
+        expect(values, `${id}: ${eye}`).toBeTruthy();
+        expect({ x: Number(values![1]), y: Number(values![2]) }).toEqual(point);
+      }
+    }
+  });
+
+  it('includes valid fixed-size SVGs for katana, shoulder skewer, and all six UI icons', () => {
+    expect(Object.keys(propSvgs).map(fileName).sort()).toEqual(['katana', 'shoulder_skewer']);
     expect(Object.keys(uiSvgs).map(fileName).sort()).toEqual([
       'go_arrow',
       'heart',
@@ -110,15 +137,15 @@ describe('bundled SVG art', () => {
     }
   });
 
-  it('includes the seamless mountain-valley layers and scenery SVGs', () => {
+  it('includes the seamless night jungle-mountain layers and camper van scenery SVGs', () => {
     expect(Object.keys(backgroundSvgs).map(fileName).sort()).toEqual([
       'bird',
+      'camper_van',
       'cloud',
       'mid_hills_trees',
       'river_bank',
       'road_floor',
       'sky_mountains',
-      'tandoor_stall',
     ]);
 
     for (const layer of ['sky_mountains', 'mid_hills_trees', 'river_bank', 'road_floor']) {
@@ -128,7 +155,7 @@ describe('bundled SVG art', () => {
       expectHorizontalSeam(source, layer);
     }
 
-    for (const [name, dimensions] of Object.entries({ bird: '128" height="48', cloud: '240" height="100', tandoor_stall: '560" height="440' })) {
+    for (const [name, dimensions] of Object.entries({ bird: '128" height="48', cloud: '240" height="100', camper_van: '640" height="426' })) {
       const source = sourceByName(backgroundSvgs, name);
       expect(source, `${name}: fixed dimensions`).toContain(`width="${dimensions}`);
       expectSvgSize(source, name);
