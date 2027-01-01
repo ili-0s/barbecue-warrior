@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="240" height="100" viewBox="0 0 240 100">
   <defs>
-    <linearGradient id="cloud-grad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="0.72" stop-color="#fff9ec"/>
-      <stop offset="1" stop-color="#f3dfc4"/>
+    <linearGradient id="nightCloud" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#385378" stop-opacity="0.72"/>
+      <stop offset="55%" stop-color="#1b2d47" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#0d1729" stop-opacity="0.62"/>
     </linearGradient>
   </defs>
-  <path d="M44 82C22 82 12 70 15 55C18 42 32 36 45 40C51 22 69 12 89 16C101 5 123 5 136 18C154 12 175 23 180 41C197 38 216 47 220 62C224 76 211 85 192 85H44Z" fill="url(#cloud-grad)" opacity="0.94"/>
-  <path d="M48 48C56 29 73 22 89 26C101 16 119 16 130 27C145 22 162 30 168 44" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity="0.8"/>
+  <path d="M22 72 C14 72 10 64 16 57 C22 49 36 47 48 48 C56 32 76 22 98 24 C118 14 148 16 164 34 C180 30 202 38 208 52 C222 53 230 62 224 70 C219 76 206 78 192 78 L42 78 C32 78 26 76 22 72 Z" fill="url(#nightCloud)"/>
+  <path d="M62 36 C78 24 102 22 118 28 C134 19 156 24 166 37" fill="none" stroke="#8bb4de" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
 </svg>

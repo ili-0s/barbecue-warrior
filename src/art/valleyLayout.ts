@@ -51,19 +51,19 @@ export function viewportOffset(viewW: number, viewH: number, designW: number, de
   };
 }
 
-// Evenly spaced attachment points along the sagging eave cord of tandoor_stall.svg
-// (SVG cord: M68 162 Q280 184 492 162 inside 560x440), returned in centred container coordinates.
+// Evenly spaced attachment points along the sagging awning camp-light cord of camper_van.svg
+// (SVG cord: M132 184 Q282 204 432 184 inside 640x426), returned in centred container coordinates.
 export function stallBuntingPoints(width: number, height: number, count: number): Array<{ x: number; y: number }> {
   if (count <= 0) return [];
-  const scaleX = width / 560;
-  const scaleY = height / 440;
+  const scaleX = width / 640;
+  const scaleY = height / 426;
   const points: Array<{ x: number; y: number }> = [];
   for (let i = 0; i < count; i++) {
-    const t = count === 1 ? 0.5 : 0.1 + (0.8 * i) / (count - 1);
+    const t = count === 1 ? 0.5 : 0.08 + (0.84 * i) / (count - 1);
     const omt = 1 - t;
-    const svgX = omt * omt * 68 + 2 * omt * t * 280 + t * t * 492;
-    const svgY = omt * omt * 162 + 2 * omt * t * 184 + t * t * 162;
-    points.push({ x: (svgX - 280) * scaleX, y: (svgY - 220) * scaleY });
+    const svgX = omt * omt * 132 + 2 * omt * t * 282 + t * t * 432;
+    const svgY = omt * omt * 184 + 2 * omt * t * 204 + t * t * 184;
+    points.push({ x: (svgX - 320) * scaleX, y: (svgY - 213) * scaleY });
   }
   return points;
 }

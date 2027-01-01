@@ -3,13 +3,32 @@
 // instead. No Phaser in here, so every rule is unit tested.
 
 import { isValidPlayerName } from '../combat/rules';
+import { computeSkillGrade, isSkillGrade, type SkillGrade } from '../combat/scoring';
+
+export interface ScoreDistribution {
+  parryPoints: number;
+  killPoints: number;
+  skewerPoints: number;
+  specialPoints: number;
+  survivalBonus: number;
+  reflexBonus: number;
+  streakBonus: number;
+  untouchableBonus: number;
+  kills: number;
+  parries: number;
+  hitsTaken: number;
+  survived: boolean;
+}
 
 export interface ScoreEntry {
   name: string; // the player's name, 1 to 20 characters
-  score: number; // ingredients on the shoulder skewer
+  score: number; // total skill points
+  skewerCount: number; // ingredients collected on the shoulder skewer
   avgReactionMs: number | null; // null when the player never parried
   maxStreak: number;
-  ingredientId: string;
+  grade: SkillGrade;
+  warriorId: string; // 'male' | 'female' (or legacy ingredient id)
+  distribution?: ScoreDistribution; // itemized score distribution shown on leaderboard click
 }
 
 // The subset of the browser's Storage that this service needs.
@@ -18,22 +37,52 @@ export interface StorageLike {
   setItem(key: string, value: string): void;
 }
 
-export const LEADERBOARD_KEY = 'barbecue-warrior.leaderboard.v1';
+export const LEADERBOARD_KEY = 'barbecue-warrior.leaderboard.v2';
 export const MAX_ENTRIES = 10;
 
-// Best first: higher score wins; a tie goes to the faster average parry.
-// A player with no parries loses a tie against anyone who parried.
+// Best first: higher skill score wins; a tie goes to the faster average parry;
+// a further tie goes to the longer parry streak.
 export function compareEntries(a: ScoreEntry, b: ScoreEntry): number {
   if (a.score !== b.score) return b.score - a.score;
   const aMs = a.avgReactionMs ?? Number.POSITIVE_INFINITY;
   const bMs = b.avgReactionMs ?? Number.POSITIVE_INFINITY;
-  if (aMs === bMs) return 0;
-  return aMs - bMs;
+  if (aMs !== bMs) return aMs - bMs;
+  if (a.maxStreak !== b.maxStreak) return b.maxStreak - a.maxStreak;
+  return 0;
 }
 
 export function sortEntries(entries: readonly ScoreEntry[]): ScoreEntry[] {
   // Array.sort is stable, so equal entries keep the order they were added in.
   return [...entries].sort(compareEntries);
+}
+
+function nonNegInt(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0;
+}
+
+function parseDistribution(raw: unknown): ScoreDistribution | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const d = raw as Record<string, unknown>;
+  const hasAny =
+    typeof d.parryPoints === 'number' ||
+    typeof d.killPoints === 'number' ||
+    typeof d.skewerPoints === 'number' ||
+    typeof d.survivalBonus === 'number';
+  if (!hasAny) return undefined;
+  return {
+    parryPoints: nonNegInt(d.parryPoints),
+    killPoints: nonNegInt(d.killPoints),
+    skewerPoints: nonNegInt(d.skewerPoints),
+    specialPoints: nonNegInt(d.specialPoints),
+    survivalBonus: nonNegInt(d.survivalBonus),
+    reflexBonus: nonNegInt(d.reflexBonus),
+    streakBonus: nonNegInt(d.streakBonus),
+    untouchableBonus: nonNegInt(d.untouchableBonus),
+    kills: nonNegInt(d.kills),
+    parries: nonNegInt(d.parries),
+    hitsTaken: nonNegInt(d.hitsTaken),
+    survived: Boolean(d.survived),
+  };
 }
 
 // Keeps only well-formed entries, so a damaged save can never crash the game.
@@ -57,13 +106,22 @@ export function parseEntries(raw: string | null): ScoreEntry[] {
     if (typeof e.score !== 'number' || !Number.isFinite(e.score)) continue;
     const ms = e.avgReactionMs;
     if (ms !== null && (typeof ms !== 'number' || !Number.isFinite(ms))) continue;
-    valid.push({
+    const savedWarrior = typeof e.warriorId === 'string' ? e.warriorId : typeof e.ingredientId === 'string' ? e.ingredientId : 'male';
+    const skewerCount = nonNegInt(e.skewerCount);
+    const maxStreak = nonNegInt(e.maxStreak);
+    const grade = isSkillGrade(e.grade) ? e.grade : computeSkillGrade(e.score, true, 1);
+    const distribution = parseDistribution(e.distribution);
+    const parsed: ScoreEntry = {
       name: savedName.trim(),
-      score: e.score,
+      score: Math.round(e.score),
+      skewerCount,
       avgReactionMs: ms as number | null,
-      maxStreak: typeof e.maxStreak === 'number' && Number.isFinite(e.maxStreak) ? e.maxStreak : 0,
-      ingredientId: typeof e.ingredientId === 'string' ? e.ingredientId : '',
-    });
+      maxStreak,
+      grade,
+      warriorId: savedWarrior,
+    };
+    if (distribution) parsed.distribution = distribution;
+    valid.push(parsed);
   }
   return sortEntries(valid).slice(0, MAX_ENTRIES);
 }
@@ -110,8 +168,16 @@ export class LeaderboardService {
   }
 
   // True when a score would make the top 10 (so the player is asked for a name).
-  qualifies(score: number, avgReactionMs: number | null): boolean {
-    const probe: ScoreEntry = { name: 'probe', score, avgReactionMs, maxStreak: 0, ingredientId: '' };
+  qualifies(score: number, avgReactionMs: number | null, maxStreak = 0): boolean {
+    const probe: ScoreEntry = {
+      name: 'probe',
+      score,
+      skewerCount: 0,
+      avgReactionMs,
+      maxStreak,
+      grade: computeSkillGrade(score),
+      warriorId: 'male',
+    };
     return rankFor(this.load(), probe) !== null;
   }
 

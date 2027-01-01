@@ -1,5 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="132" height="96" viewBox="0 0 132 96">
-  <path d="M8 29h72V8l44 40-44 40V67H8Z" fill="#4a2a1a" stroke="#4a2a1a" stroke-width="8" stroke-linejoin="round"/>
-  <path d="M12 34h74V19l30 29-30 29V62H12Z" fill="#ffd60a" stroke="#fff2a1" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M20 39h55" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".75"/>
+  <defs>
+    <linearGradient id="goGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ea580c"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+  </defs>
+  <polygon points="10,20 42,20 70,48 42,76 10,76 38,48" fill="#1e293b" stroke="#f97316" stroke-width="3.5" stroke-linejoin="round"/>
+  <polygon points="52,10 86,10 124,48 86,86 52,86 90,48" fill="url(#goGrad)" stroke="#090d14" stroke-width="4" stroke-linejoin="round"/>
 </svg>

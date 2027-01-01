@@ -1,32 +1,44 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="160" viewBox="0 0 128 160">
   <defs>
-    <radialGradient id="mush-cap" cx="38%" cy="30%" r="70%">
-      <stop offset="0" stop-color="#f7efe2"/>
-      <stop offset="0.55" stop-color="#d9c2a3"/>
-      <stop offset="1" stop-color="#9e7f5e"/>
-    </radialGradient>
-    <linearGradient id="mush-stem" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#f5ecd8"/>
-      <stop offset="0.65" stop-color="#fff8eb"/>
-      <stop offset="1" stop-color="#decbb0"/>
+    <linearGradient id="mCap" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#583c6b"/>
+      <stop offset="55%" stop-color="#2a1f36"/>
+      <stop offset="100%" stop-color="#120c1a"/>
+    </linearGradient>
+    <linearGradient id="mStem" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7a6c64"/>
+      <stop offset="55%" stop-color="#b5a392"/>
+      <stop offset="100%" stop-color="#524640"/>
     </linearGradient>
   </defs>
-  <ellipse cx="50" cy="147" rx="10" ry="5" fill="#704228" stroke="#4a2a1a" stroke-width="3.5"/>
-  <ellipse cx="78" cy="147" rx="10" ry="5" fill="#704228" stroke="#4a2a1a" stroke-width="3.5"/>
-  <path d="M44 96H84L88 134Q88 144 76 144H52Q40 144 40 134Z" fill="url(#mush-stem)" stroke="#4a2a1a" stroke-width="4.5" stroke-linejoin="round"/>
-  <ellipse cx="64" cy="99" rx="44" ry="12" fill="#8d6e52" stroke="#4a2a1a" stroke-width="4"/>
-  <path d="M30 99Q64 91 98 99" fill="none" stroke="#634832" stroke-width="3" opacity="0.65"/>
-  <path d="M18 93C16 58 36 36 64 36C92 36 112 58 110 93C109 102 96 105 64 105C32 105 19 102 18 93Z" fill="url(#mush-cap)" stroke="#4a2a1a" stroke-width="4.5" stroke-linejoin="round"/>
-  <ellipse cx="42" cy="54" rx="12" ry="6" transform="rotate(-24 42 54)" fill="#ffffff" opacity="0.62"/>
-  <circle cx="88" cy="53" r="5" fill="#b49573" opacity="0.5"/>
-  <circle cx="32" cy="72" r="4" fill="#b49573" opacity="0.45"/>
-  <ellipse cx="50" cy="84" rx="6.5" ry="3.8" fill="#ff8a95" opacity="0.62"/>
-  <ellipse cx="90" cy="84" rx="6.5" ry="3.8" fill="#ff8a95" opacity="0.62"/>
-  <ellipse id="eye-left" cx="60" cy="74" rx="5" ry="6" fill="#2c1810"/>
-  <ellipse id="eye-right" cx="80" cy="74" rx="5" ry="6" fill="#2c1810"/>
-  <circle cx="58.5" cy="71.8" r="2" fill="#ffffff"/>
-  <circle cx="61.5" cy="76.2" r="1" fill="#ffffff"/>
-  <circle cx="78.5" cy="71.8" r="2" fill="#ffffff"/>
-  <circle cx="81.5" cy="76.2" r="1" fill="#ffffff"/>
-  <path d="M65 84Q70 90 75 84" fill="none" stroke="#4a2a1a" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- Grounded clawed mycelial feet (anchor: x=64, bottom y=152) -->
+  <ellipse cx="48" cy="147" rx="10" ry="5" fill="#17121b" stroke="#09070c" stroke-width="2.6"/>
+  <ellipse cx="80" cy="147" rx="10" ry="5" fill="#17121b" stroke="#09070c" stroke-width="2.6"/>
+
+  <!-- Gnarled stem body -->
+  <path d="M40 82 L88 82 L94 138 C82 145 46 145 34 138 Z" fill="url(#mStem)" stroke="#09070c" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Shadowy gills under the cap -->
+  <path d="M18 82 Q64 98 110 82 Q64 68 18 82 Z" fill="#150d1e" stroke="#09070c" stroke-width="3"/>
+
+  <!-- Sinister hooded toxic toadstool cap -->
+  <path d="M10 84 C12 36 38 18 64 18 C92 18 116 36 118 84 L100 76 L86 86 L64 76 L44 86 L28 76 Z" fill="url(#mCap)" stroke="#09070c" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Glowing bio-luminescent toxic spots -->
+  <ellipse cx="40" cy="48" rx="9" ry="6" transform="rotate(-18 40 48)" fill="#a3e635" opacity="0.85"/>
+  <ellipse cx="84" cy="42" rx="10" ry="6" transform="rotate(14 84 42)" fill="#a3e635" opacity="0.85"/>
+  <circle cx="62" cy="30" r="5" fill="#bef264" opacity="0.85"/>
+  <circle cx="98" cy="64" r="4.5" fill="#84cc16" opacity="0.8"/>
+
+  <!-- Piercing acid-green eyes peering out from beneath the cap shadow -->
+  <path d="M48 76 L69 81 L66 89 L49 88 Z" fill="#09050f"/>
+  <path d="M72 81 L93 76 L91 88 L74 89 Z" fill="#09050f"/>
+  <ellipse id="eye-left" cx="59" cy="82" rx="5.2" ry="3.1" fill="#bef264"/>
+  <ellipse id="eye-right" cx="81" cy="82" rx="5.2" ry="3.1" fill="#bef264"/>
+  <circle cx="61" cy="82" r="1.5" fill="#172408"/>
+  <circle cx="83" cy="82" r="1.5" fill="#172408"/>
+  <path d="M45 73 L69 80 M72 80 L95 73" stroke="#09070c" stroke-width="4.5" stroke-linecap="round"/>
+
+  <!-- Menacing stitched/fanged stalk grin -->
+  <path d="M46 112 Q70 122 90 110 L86 126 Q68 134 50 126 Z" fill="#160918" stroke="#09070c" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M52 114 L56 122 L60 115 L65 123 L70 115 L76 123 L82 113" fill="#e8f5c8" stroke="#09070c" stroke-width="1.4" stroke-linejoin="round"/>
 </svg>

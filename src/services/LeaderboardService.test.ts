@@ -11,8 +11,18 @@ import {
   type StorageLike,
 } from './LeaderboardService';
 
-function entry(name: string, score: number, avgReactionMs: number | null = 300): ScoreEntry {
-  return { name, score, avgReactionMs, maxStreak: 0, ingredientId: 'paneer' };
+import { computeSkillGrade } from '../combat/scoring';
+
+function entry(name: string, score: number, avgReactionMs: number | null = 300, maxStreak = 0): ScoreEntry {
+  return {
+    name,
+    score,
+    skewerCount: 6,
+    avgReactionMs,
+    maxStreak,
+    grade: computeSkillGrade(score),
+    warriorId: 'male',
+  };
 }
 
 class FakeStorage implements StorageLike {
@@ -53,6 +63,11 @@ describe('sortEntries', () => {
     expect(sorted.map((e) => e.name)).toEqual(['PAR', 'NOP']);
   });
 
+  it('breaks a tie on score and reaction with the longer parry streak', () => {
+    const sorted = sortEntries([entry('LOW', 5000, 250, 3), entry('HI', 5000, 250, 8)]);
+    expect(sorted.map((e) => e.name)).toEqual(['HI', 'LOW']);
+  });
+
   it('keeps the earlier entry first on a full tie, and does not change the input', () => {
     const input = [entry('ONE', 5, 300), entry('TWO', 5, 300)];
     expect(sortEntries(input).map((e) => e.name)).toEqual(['ONE', 'TWO']);
@@ -84,11 +99,36 @@ describe('parseEntries', () => {
     expect(parseEntries(raw).map((e) => e.name)).toEqual(['Mr Skewer-Master_01', 'ABCDEFGHIJKLMNOPQRST']);
   });
 
-  it('still reads scores saved with the old 3-letter initials field', () => {
-    const raw = JSON.stringify([{ initials: 'OLD', score: 6, avgReactionMs: 250, maxStreak: 2, ingredientId: 'paneer' }]);
+  it('still reads scores saved with the old 3-letter initials and ingredientId fields', () => {
+    const raw = JSON.stringify([{ initials: 'OLD', score: 6200, avgReactionMs: 250, maxStreak: 2, ingredientId: 'paneer' }]);
     expect(parseEntries(raw)).toEqual([
-      { name: 'OLD', score: 6, avgReactionMs: 250, maxStreak: 2, ingredientId: 'paneer' },
+      { name: 'OLD', score: 6200, skewerCount: 0, avgReactionMs: 250, maxStreak: 2, grade: 'B', warriorId: 'paneer' },
     ]);
+  });
+
+  it('persists and validates itemized score distributions for leaderboard inspection', () => {
+    const storage = new FakeStorage();
+    const board = new LeaderboardService(storage);
+    const saved: ScoreEntry = {
+      ...entry('ParryKing', 18400, 210, 9),
+      distribution: {
+        parryPoints: 9200,
+        killPoints: 3600,
+        skewerPoints: 1800,
+        specialPoints: 600,
+        survivalBonus: 1100,
+        reflexBonus: 1200,
+        streakBonus: 900,
+        untouchableBonus: 0,
+        kills: 19,
+        parries: 14,
+        hitsTaken: 1,
+        survived: true,
+      },
+    };
+    board.add(saved);
+    const loaded = new LeaderboardService(storage).load();
+    expect(loaded[0].distribution).toEqual(saved.distribution);
   });
 });
 

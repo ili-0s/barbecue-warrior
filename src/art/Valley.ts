@@ -1,6 +1,16 @@
 import Phaser from 'phaser';
-import { ART, BRAWLER } from '../config';
-import { backgroundTexture, bake, EMBER_TEXTURE, FLAG_TEXTURE, LANTERN_TEXTURE, sceneryTexture, SHIMMER_TEXTURE, SMOKE_TEXTURE } from './textures';
+import { ART, BRAWLER, RENDER_SCALE } from '../config';
+import {
+  backgroundTexture,
+  bake,
+  BULB_TEXTURE,
+  EMBER_TEXTURE,
+  FIREFLY_TEXTURE,
+  LANTERN_TEXTURE,
+  sceneryTexture,
+  SHIMMER_TEXTURE,
+  SMOKE_TEXTURE,
+} from './textures';
 import { backgroundPngKey, type BackgroundLayer } from './overrides';
 import {
   birdWrapSpan,
@@ -19,6 +29,7 @@ interface Layer {
   parallax: number;
   top: number;
   height: number;
+  texScale: number;
 }
 
 interface Drifter {
@@ -26,6 +37,14 @@ interface Drifter {
   baseX: number;
   baseY: number;
   lastFrame?: number;
+}
+
+interface Firefly {
+  sprite: Phaser.GameObjects.Image;
+  baseX: number;
+  baseY: number;
+  phase: number;
+  radius: number;
 }
 
 interface Particle {
@@ -38,7 +57,7 @@ interface Particle {
   startScale: number;
 }
 
-interface SwayingFlag {
+interface SwayingBulb {
   sprite: Phaser.GameObjects.Image;
   x: number;
   y: number;
@@ -57,16 +76,17 @@ const FALLBACK_LAYERS: Record<BackgroundLayer, string> = {
   road_floor: 'valley-fallback:road-floor',
 };
 
-const FLAG_COLOURS = [0xff7b3a, 0xffd166, 0x2ec4b6, 0xe84a5f, 0xfff3d1, 0x62b858, 0xff9f43];
+const BULB_COLOURS = [0xffe08a, 0xffb347, 0xffd166, 0xfff3c4, 0xffa63d];
 
 export class Valley {
   private readonly layers: Layer[] = [];
   private readonly clouds: Drifter[] = [];
   private readonly birds: Drifter[] = [];
+  private readonly fireflies: Firefly[] = [];
   private readonly shimmer: Particle[] = [];
   private readonly smoke: Particle[] = [];
   private readonly embers: Particle[] = [];
-  private readonly flags: SwayingFlag[] = [];
+  private readonly bulbs: SwayingBulb[] = [];
   private readonly lanterns: LanternGlow[] = [];
   private readonly stall: Phaser.GameObjects.Container;
   private readonly skyCap: Phaser.GameObjects.Rectangle;
@@ -83,11 +103,11 @@ export class Valley {
 
   constructor(private readonly scene: Phaser.Scene, mode: ValleyMode = 'path') {
     this.mode = mode;
-    this.viewW = scene.scale.width || BRAWLER.viewWidth;
-    this.viewH = scene.scale.height || BRAWLER.viewHeight;
+    this.viewW = (scene.scale.width || BRAWLER.viewWidth * RENDER_SCALE) / RENDER_SCALE;
+    this.viewH = (scene.scale.height || BRAWLER.viewHeight * RENDER_SCALE) / RENDER_SCALE;
     this.refreshOffsets();
-    this.skyCap = scene.add.rectangle(0, 0, this.viewW, 1, 0x5bbbe8, 1).setOrigin(0).setScrollFactor(0).setDepth(-1650);
-    this.roadCap = scene.add.rectangle(0, 0, this.viewW, 1, 0x966c45, 1).setOrigin(0).setScrollFactor(0).setDepth(-1310);
+    this.skyCap = scene.add.rectangle(0, 0, this.viewW, 1, 0x050812, 1).setOrigin(0).setScrollFactor(0).setDepth(-1650);
+    this.roadCap = scene.add.rectangle(0, 0, this.viewW, 1, 0x141821, 1).setOrigin(0).setScrollFactor(0).setDepth(-1310);
     this.addLayer('sky_mountains', -1600, ART.parallax.sky_mountains);
     this.addLayer('mid_hills_trees', -1500, ART.parallax.mid_hills_trees);
     this.addLayer('river_bank', -1400, ART.parallax.river_bank);
@@ -95,7 +115,8 @@ export class Valley {
     this.createClouds();
     this.createBirds();
     this.createShimmer();
-    this.stall = this.createStall();
+    this.createFireflies();
+    this.stall = this.createCamperCamp();
     this.applyViewportSize();
 
     const onResize = () => this.applyViewportSize();
@@ -109,7 +130,7 @@ export class Valley {
 
     for (let i = 0; i < this.layers.length; i++) {
       const layer = this.layers[i];
-      layer.sprite.tilePositionX = scrollX * layer.parallax;
+      layer.sprite.tilePositionX = scrollX * layer.parallax * layer.texScale;
     }
 
     const cloudSpan = cloudWrapSpan(this.viewW, ART.clouds.width);
@@ -133,6 +154,16 @@ export class Valley {
       }
     }
 
+    const fireflySpan = this.viewW + 80;
+    const tSec = this.clockMs / 1000;
+    for (let i = 0; i < this.fireflies.length; i++) {
+      const f = this.fireflies[i];
+      const x = wrap(f.baseX - scrollX * 0.52 + tSec * ART.fireflies.driftSpeed * (i % 2 === 0 ? 1 : -0.7), fireflySpan) - 40;
+      const y = this.extraY + f.baseY + Math.sin(tSec * 1.4 + f.phase) * f.radius;
+      const pulse = 0.18 + 0.72 * (0.5 + 0.5 * Math.sin((this.clockMs / ART.fireflies.pulsePeriodMs) * Math.PI * 2 + f.phase));
+      f.sprite.setPosition(x, y).setAlpha(pulse);
+    }
+
     this.updateShimmer(frame);
     if (this.mode !== 'menu') {
       this.smokeClockMs += frame;
@@ -152,12 +183,13 @@ export class Valley {
     const stallX = stallScreenPlacement(this.mode, scrollX, this.viewW, ART.stall.homeX, ART.stall.firstX, ART.stall.everyPx);
     this.stall.setVisible(stallX !== null);
     if (stallX !== null) this.stall.x = stallX;
-    for (let i = 0; i < this.flags.length; i++) {
-      const flag = this.flags[i];
-      const wave = Math.sin((this.clockMs / ART.stall.flagPeriodMs) * Math.PI * 2 + flag.phase);
-      flag.sprite.x = flag.x;
-      flag.sprite.y = flag.y + wave * ART.stall.flagBobPx;
-      flag.sprite.setAngle(wave * ART.stall.flagSwayDeg);
+    for (let i = 0; i < this.bulbs.length; i++) {
+      const bulb = this.bulbs[i];
+      const wave = Math.sin((this.clockMs / ART.stall.flagPeriodMs) * Math.PI * 2 + bulb.phase);
+      bulb.sprite.x = bulb.x;
+      bulb.sprite.y = bulb.y + wave * ART.stall.flagBobPx;
+      bulb.sprite.setAngle(wave * ART.stall.flagSwayDeg);
+      bulb.sprite.setAlpha(0.75 + 0.25 * Math.sin((this.clockMs / 900) * Math.PI + bulb.phase));
     }
     for (let i = 0; i < this.lanterns.length; i++) {
       const lantern = this.lanterns[i];
@@ -168,8 +200,8 @@ export class Valley {
   }
 
   private refreshOffsets(): void {
-    this.viewW = this.scene.scale.width || BRAWLER.viewWidth;
-    this.viewH = this.scene.scale.height || BRAWLER.viewHeight;
+    this.viewW = (this.scene.scale.width || BRAWLER.viewWidth * RENDER_SCALE) / RENDER_SCALE;
+    this.viewH = (this.scene.scale.height || BRAWLER.viewHeight * RENDER_SCALE) / RENDER_SCALE;
     const offset = viewportOffset(this.viewW, this.viewH, BRAWLER.viewWidth, BRAWLER.viewHeight);
     this.extraX = offset.extraX;
     this.extraY = offset.extraY;
@@ -181,7 +213,7 @@ export class Valley {
       const layer = this.layers[i];
       layer.sprite.setPosition(0, this.extraY + layer.top);
       layer.sprite.setSize(this.viewW, layer.height);
-      layer.sprite.tilePositionY = layer.top;
+      layer.sprite.tilePositionY = layer.top * layer.texScale;
     }
     this.skyCap.setPosition(0, 0).setSize(this.viewW, this.extraY + 4).setVisible(this.extraY > 0);
     this.roadCap.setPosition(0, this.extraY + BRAWLER.viewHeight - 4).setSize(this.viewW, this.extraY + 8).setVisible(this.extraY > 0);
@@ -193,32 +225,30 @@ export class Valley {
     const s = size / 1920;
     if (layer === 'sky_mountains') {
       bake(this.scene, FALLBACK_LAYERS.sky_mountains, size, height, (g) => {
-        const bands = [0x5bbbe8, 0x8cdaf0, 0xd7f2dc, 0xfde3b0];
+        const bands = [0x050812, 0x0b1528, 0x13263e, 0x1b3a4f];
         for (let i = 0; i < bands.length; i++) g.fillStyle(bands[i], 1).fillRect(0, i * 180, size, 181);
-        g.fillStyle(0xfff7cc, 0.9).fillCircle(1630 * s, 158 * s, 68 * s);
-        g.fillStyle(0x7c9cb2, 1)
-          .fillTriangle(0, 455 * s, 545 * s, 214 * s, 1080 * s, 455 * s)
-          .fillTriangle(860 * s, 455 * s, 1335 * s, 205 * s, 1920 * s, 455 * s);
+        g.fillStyle(0xe6f0ff, 0.92).fillCircle(1510 * s, 146 * s, 56 * s);
+        g.fillStyle(0x112236, 1)
+          .fillTriangle(0, 480 * s, 520 * s, 210 * s, 1060 * s, 480 * s)
+          .fillTriangle(860 * s, 480 * s, 1360 * s, 220 * s, 1920 * s, 480 * s);
       });
     } else if (layer === 'mid_hills_trees') {
       bake(this.scene, FALLBACK_LAYERS.mid_hills_trees, size, height, (g) => {
-        g.fillStyle(0x74b572, 1).fillRect(0, 420 * s, size, 150 * s);
+        g.fillStyle(0x0b2024, 1).fillRect(0, 420 * s, size, 160 * s);
         for (let x = 20; x < 1920; x += 90) {
-          g.fillStyle(x % 180 === 20 ? 0x2b5e46 : 0x3e7d57, 1);
-          g.fillTriangle(x * s, 495 * s, (x + 28) * s, 395 * s, (x + 56) * s, 495 * s);
+          g.fillStyle(x % 180 === 20 ? 0x071718 : 0x0d2b2a, 1);
+          g.fillCircle((x + 28) * s, 435 * s, 42 * s);
         }
       });
     } else if (layer === 'river_bank') {
       bake(this.scene, FALLBACK_LAYERS.river_bank, size, height, (g) => {
-        g.fillStyle(0x5fa65b, 1).fillRect(0, 505 * s, size, 175 * s);
-        g.fillStyle(0x42adbf, 1).fillRect(0, 536 * s, size, 106 * s);
-        g.lineStyle(3, 0xc8f6f2, 0.55);
-        for (let x = 20; x < 1920; x += 180) g.lineBetween(x * s, 580 * s, (x + 92) * s, 580 * s);
+        g.fillStyle(0x0a211b, 1).fillRect(0, 510 * s, size, 180 * s);
+        g.fillStyle(0x0f3145, 1).fillRect(0, 546 * s, size, 102 * s);
       });
     } else {
       bake(this.scene, FALLBACK_LAYERS.road_floor, size, height, (g) => {
-        g.fillStyle(0xc69b6c, 1).fillRect(0, 664 * s, size, height - 664 * s);
-        g.fillStyle(0xdfd0b2, 1).fillRect(0, 658 * s, size, 12);
+        g.fillStyle(0x252a35, 1).fillRect(0, 670 * s, size, height - 670 * s);
+        g.fillStyle(0x121e1b, 1).fillRect(0, 660 * s, size, 18);
       });
     }
   }
@@ -229,13 +259,16 @@ export class Valley {
     const key = loaded ?? FALLBACK_LAYERS[layer];
     const isCustomPng = loaded === backgroundPngKey(layer);
     const band = isCustomPng ? { top: 0, height: BRAWLER.viewHeight } : ART.layerBands[layer];
+    const source = this.scene.textures.get(key).getSourceImage() as { height?: number } | null;
+    const texScale = source?.height ? source.height / BRAWLER.viewHeight : 1;
     const sprite = this.scene.add
       .tileSprite(0, this.extraY + band.top, this.viewW, band.height, key)
       .setOrigin(0)
       .setScrollFactor(0)
-      .setDepth(depth);
-    sprite.tilePositionY = band.top;
-    this.layers.push({ sprite, parallax, top: band.top, height: band.height });
+      .setDepth(depth)
+      .setTileScale(1 / texScale);
+    sprite.tilePositionY = band.top * texScale;
+    this.layers.push({ sprite, parallax, top: band.top, height: band.height, texScale });
   }
 
   private createClouds(): void {
@@ -243,7 +276,12 @@ export class Valley {
     for (let i = 0; i < ART.clouds.poolSize; i++) {
       const baseX = (i * 421 + 110) % cloudWrapSpan(this.viewW, ART.clouds.width);
       const baseY = ART.clouds.yMin + (i % 3) * ART.clouds.yStep;
-      const sprite = this.scene.add.image(baseX, this.extraY + baseY, texture).setDisplaySize(ART.clouds.width, ART.clouds.height).setScrollFactor(0).setDepth(-1550);
+      const sprite = this.scene.add
+        .image(baseX, this.extraY + baseY, texture)
+        .setDisplaySize(ART.clouds.width, ART.clouds.height)
+        .setAlpha(0.75)
+        .setScrollFactor(0)
+        .setDepth(-1550);
       this.clouds.push({ sprite, baseX, baseY });
     }
   }
@@ -251,10 +289,29 @@ export class Valley {
   private createBirds(): void {
     const texture = sceneryTexture(this.scene, 'bird');
     for (let i = 0; i < ART.birds.poolSize; i++) {
-      const baseX = (i * 617 + 340) % birdWrapSpan(this.viewW, ART.birds.frameWidth);
+      const baseX = (i * 517 + 280) % birdWrapSpan(this.viewW, ART.birds.frameWidth);
       const baseY = ART.birds.yMin + i * ART.birds.yStep;
-      const sprite = this.scene.add.image(baseX, this.extraY + baseY, texture, 'flap-up').setDisplaySize(ART.birds.frameWidth, ART.birds.frameHeight).setScrollFactor(0).setDepth(-1450);
+      const sprite = this.scene.add
+        .image(baseX, this.extraY + baseY, texture, 'flap-up')
+        .setDisplaySize(ART.birds.frameWidth, ART.birds.frameHeight)
+        .setScrollFactor(0)
+        .setDepth(-1450);
       this.birds.push({ sprite, baseX, baseY });
+    }
+  }
+
+  private createFireflies(): void {
+    const { poolSize, yMin, yMax } = ART.fireflies;
+    for (let i = 0; i < poolSize; i++) {
+      const baseX = (i * 197 + 63) % (this.viewW + 80);
+      const baseY = yMin + ((i * 53) % Math.max(1, yMax - yMin));
+      const scale = 0.45 + (i % 4) * 0.16;
+      const sprite = this.scene.add
+        .image(baseX, this.extraY + baseY, FIREFLY_TEXTURE)
+        .setScale(scale)
+        .setScrollFactor(0)
+        .setDepth(-1320);
+      this.fireflies.push({ sprite, baseX, baseY, phase: i * 1.13, radius: 6 + (i % 4) * 3 });
     }
   }
 
@@ -265,28 +322,26 @@ export class Valley {
     }
   }
 
-  private createStall(): Phaser.GameObjects.Container {
-    const imageKey = sceneryTexture(this.scene, 'tandoor_stall');
+  private createCamperCamp(): Phaser.GameObjects.Container {
+    const imageKey = sceneryTexture(this.scene, 'camper_van');
     const image = this.scene.add.image(0, 0, imageKey).setDisplaySize(ART.stall.width, ART.stall.height);
     const parts: Phaser.GameObjects.GameObject[] = [image];
-    const bunting = stallBuntingPoints(ART.stall.width, ART.stall.height, ART.stall.flagCount);
-    for (let i = 0; i < bunting.length; i++) {
-      const point = bunting[i];
-      const flag = this.scene.add
-        .image(point.x, point.y, FLAG_TEXTURE)
+    const bulbPoints = stallBuntingPoints(ART.stall.width, ART.stall.height, ART.stall.flagCount);
+    for (let i = 0; i < bulbPoints.length; i++) {
+      const point = bulbPoints[i];
+      const bulb = this.scene.add
+        .image(point.x, point.y, BULB_TEXTURE)
         .setOrigin(0.5, 0)
-        .setDisplaySize(21, 24)
-        .setTint(FLAG_COLOURS[i % FLAG_COLOURS.length]);
-      parts.push(flag);
-      this.flags.push({ sprite: flag, x: point.x, y: point.y, phase: i * 0.9 });
+        .setDisplaySize(14, 18)
+        .setTint(BULB_COLOURS[i % BULB_COLOURS.length]);
+      parts.push(bulb);
+      this.bulbs.push({ sprite: bulb, x: point.x, y: point.y, phase: i * 0.9 });
     }
-    for (let i = 0; i < 2; i++) {
-      const x = (i === 0 ? -1 : 1) * ART.stall.lanternOffsetX;
-      const y = ART.stall.lanternOffsetY;
-      const glow = this.scene.add.image(x, y, LANTERN_TEXTURE).setDisplaySize(57, 57);
-      parts.push(glow);
-      this.lanterns.push({ sprite: glow, phase: i * Math.PI });
-    }
+    // Campfire warm ambient glow + glowing headlight halo
+    const campfireGlow = this.scene.add.image(ART.stall.mouthX, ART.stall.mouthY - 6, LANTERN_TEXTURE).setDisplaySize(130, 110);
+    const headlightGlow = this.scene.add.image(ART.stall.lanternOffsetX + 12, ART.stall.lanternOffsetY - 4, LANTERN_TEXTURE).setDisplaySize(76, 76);
+    parts.push(campfireGlow, headlightGlow);
+    this.lanterns.push({ sprite: campfireGlow, phase: 0 }, { sprite: headlightGlow, phase: Math.PI * 0.7 });
 
     const x = this.mode === 'home' ? ART.stall.homeX : ART.stall.firstX;
     const y = this.mode === 'home' ? ART.stall.homeY : ART.stall.baseY;
@@ -332,9 +387,9 @@ export class Valley {
         continue;
       }
       const progress = particle.ageMs / particle.lifetimeMs;
-      particle.sprite.x += particle.velocityX * deltaMs / 1000;
-      particle.sprite.y += particle.velocityY * deltaMs / 1000;
-      particle.sprite.rotation += particle.rotationSpeed * deltaMs / 1000;
+      particle.sprite.x += (particle.velocityX * deltaMs) / 1000;
+      particle.sprite.y += (particle.velocityY * deltaMs) / 1000;
+      particle.sprite.rotation += (particle.rotationSpeed * deltaMs) / 1000;
       particle.sprite.setAlpha(settings.alpha * (1 - progress));
       if (grow) particle.sprite.setScale(particle.startScale * (1 + progress * ART.smoke.scaleGrowth));
     }
@@ -354,7 +409,7 @@ export class Valley {
         streak.sprite.setVisible(false);
         continue;
       }
-      streak.sprite.x += streak.velocityX * deltaMs / 1000;
+      streak.sprite.x += (streak.velocityX * deltaMs) / 1000;
       streak.sprite.setAlpha(shimmerAlpha(streak.ageMs, streak.lifetimeMs, ART.shimmer.maxAlpha));
     }
   }

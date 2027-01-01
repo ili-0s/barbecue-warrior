@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
-import { ART, CANVAS, WORLD_SCALE } from '../config';
+import { ART, CANVAS, RENDER_SCALE, WORLD_SCALE } from '../config';
 import { ROSTER } from '../data/roster';
+import { isWarriorId, WARRIORS } from '../data/warriors';
 import { BODY_H, BODY_W, drawIngredient, type ArtPoint, type Pen } from './IngredientArt';
-import { faceData, svgBodyDisplaySize, SVG_FEET, SVG_HEIGHT, SVG_WIDTH, type FaceData } from './CharacterArt';
+import { faceData, svgBodyDisplaySize, SVG_FEET, SVG_HEIGHT, SVG_WIDTH, warriorFaceData, type FaceData } from './CharacterArt';
 import {
   backgroundPngKey,
   backgroundSvgKey,
@@ -13,10 +14,12 @@ import {
   pickBackground,
   pickBodyKey,
   pickIconKey,
-  propSvgKey,
-  scenerySvgKey,
+  pickWarriorBodyKey,
+  pickWarriorIconKey,
   proceduralBodyKey,
   proceduralIconKey,
+  propSvgKey,
+  scenerySvgKey,
   uiSvgKey,
   validBackgroundNames,
   validIngredientNames,
@@ -24,20 +27,38 @@ import {
   validPropSvgNames,
   validScenerySvgNames,
   validUiSvgNames,
+  validWarriorNames,
+  warriorBodyPngKey,
+  warriorBodySvgKey,
+  warriorIconSvgKey,
+  warriorProceduralBodyKey,
   type BackgroundLayer,
   type PropName,
   type SceneryName,
   type UiName,
 } from './overrides';
-import { backgroundPngs, backgroundSvgs, ingredientPngs, ingredientSvgs, propSvgs, scenerySvgs, uiSvgs } from 'virtual:art-overrides';
+import {
+  backgroundPngs,
+  backgroundSvgs,
+  ingredientPngs,
+  ingredientSvgs,
+  propSvgs,
+  scenerySvgs,
+  uiSvgs,
+  warriorPngs,
+  warriorSvgs,
+} from 'virtual:art-overrides';
 
 export const EMBER_TEXTURE = 'art-particle-ember';
 export const SMOKE_TEXTURE = 'art-particle-smoke';
+export const FIREFLY_TEXTURE = 'art-particle-firefly';
+export const DUST_TEXTURE = 'art-particle-dust';
+export const PARRY_SPARK_TEXTURE = 'art-particle-parry-spark';
 export const CLOUD_TEXTURE = 'scenery-cloud-fallback';
 export const BIRD_TEXTURE = 'scenery-bird-fallback';
-export const STALL_TEXTURE = 'scenery-stall-fallback';
+export const CAMPER_TEXTURE = 'scenery-camper-fallback';
 export const SHIMMER_TEXTURE = 'scenery-river-shimmer';
-export const FLAG_TEXTURE = 'scenery-flag';
+export const BULB_TEXTURE = 'scenery-camp-bulb';
 export const LANTERN_TEXTURE = 'scenery-lantern-glow';
 
 export const UI_HEART = 'ui-heart';
@@ -58,9 +79,6 @@ export interface BodyArt {
   bakedFace: FaceData | null;
 }
 
-// Wraps a Graphics object so art can be written in its original 960x540
-// coordinates and baked at `k` times the size. Every position and line width
-// is multiplied by k, which is how the procedural art stays sharp at 1920x1080.
 export function makePen(graphics: Phaser.GameObjects.Graphics, k = 1): Pen {
   return {
     fillStyle: (colour, alpha) => graphics.fillStyle(colour, alpha),
@@ -91,6 +109,8 @@ export function bake(scene: Phaser.Scene, key: string, width: number, height: nu
 
 export function queueArtOverrides(scene: Phaser.Scene): void {
   const availableIngredients = validIngredientNames(ingredientPngs);
+  const availableWarriors = validWarriorNames(warriorPngs);
+  const availableWarriorSvgs = validWarriorNames(warriorSvgs);
   const availableBackgrounds = validBackgroundNames(backgroundPngs);
   const availableBackgroundSvgs = validBackgroundNames(backgroundSvgs);
   const availableIngredientSvgs = validIngredientSvgNames(ingredientSvgs);
@@ -104,37 +124,46 @@ export function queueArtOverrides(scene: Phaser.Scene): void {
     const key = isIcon ? iconPngKey(ingredientId) : bodyPngKey(ingredientId);
     scene.load.image(key, `assets/ingredients/${id}.png`);
   }
+  for (const id of availableWarriors) {
+    const warriorId = id.endsWith('-icon') ? id.slice(0, -5) : id;
+    scene.load.image(warriorBodyPngKey(warriorId), `assets/warriors/${id}.png`);
+  }
   for (const layer of availableBackgrounds) {
     scene.load.image(backgroundPngKey(layer), `assets/backgrounds/${layer}.png`);
   }
   for (const layer of availableBackgroundSvgs) {
     scene.load.svg(backgroundSvgKey(layer), `assets/backgrounds/${layer}.svg`, {
-      width: CANVAS.width,
-      height: CANVAS.height,
+      width: Math.round(CANVAS.width * RENDER_SCALE),
+      height: Math.round(CANVAS.height * RENDER_SCALE),
     });
   }
 
-  const scale = WORLD_SCALE;
+  const scale = WORLD_SCALE * RENDER_SCALE;
   for (const { id } of ROSTER) {
     const bodyName = availableIngredientSvgs.has(id) ? id : null;
     const iconName = availableIngredientSvgs.has(`${id}-icon`) ? `${id}-icon` : bodyName;
     if (bodyName) scene.load.svg(bodySvgKey(id), `assets/ingredients/${bodyName}.svg`, { scale });
-    if (iconName) scene.load.svg(iconSvgKey(id), `assets/ingredients/${iconName}.svg`, { scale: 0.4 });
+    if (iconName) scene.load.svg(iconSvgKey(id), `assets/ingredients/${iconName}.svg`, { scale: 0.7 });
+  }
+  for (const { id } of WARRIORS) {
+    if (availableWarriorSvgs.has(id)) {
+      scene.load.svg(warriorBodySvgKey(id), `assets/warriors/${id}.svg`, { scale: scale * 1.1 });
+      scene.load.svg(warriorIconSvgKey(id), `assets/warriors/${id}.svg`, { scale: 0.75 });
+    }
   }
   for (const name of availableProps) {
     scene.load.svg(propSvgKey(name), `assets/props/${name}.svg`, { scale });
   }
   for (const name of availableUi) {
-    const key = uiSvgKey(name);
-    scene.load.svg(key, `assets/ui/${name}.svg`, { scale: WORLD_SCALE });
+    scene.load.svg(uiSvgKey(name), `assets/ui/${name}.svg`, { scale });
   }
   for (const name of availableScenery) {
     const size =
-      name === 'tandoor_stall'
-        ? { width: ART.stall.width, height: ART.stall.height }
+      name === 'camper_van'
+        ? { width: Math.round(ART.stall.width * RENDER_SCALE), height: Math.round(ART.stall.height * RENDER_SCALE) }
         : name === 'cloud'
-          ? { width: ART.clouds.width, height: ART.clouds.height }
-          : { scale: 1 };
+          ? { width: Math.round(ART.clouds.width * RENDER_SCALE), height: Math.round(ART.clouds.height * RENDER_SCALE) }
+          : { scale: RENDER_SCALE };
     scene.load.svg(scenerySvgKey(name), `assets/backgrounds/${name}.svg`, size);
   }
 }
@@ -142,7 +171,7 @@ export function queueArtOverrides(scene: Phaser.Scene): void {
 export function buildArtTextures(scene: Phaser.Scene): void {
   const k = WORLD_SCALE;
 
-  // Bake procedural fallbacks only when no PNG or SVG texture loaded for an ingredient.
+  // Bake procedural fallbacks only when no PNG or SVG texture loaded.
   for (const { id } of ROSTER) {
     const hasBody = scene.textures.exists(bodyPngKey(id)) || scene.textures.exists(bodySvgKey(id));
     if (!hasBody) {
@@ -161,22 +190,50 @@ export function buildArtTextures(scene: Phaser.Scene): void {
     }
   }
 
+  for (const warrior of WARRIORS) {
+    const hasWarrior = scene.textures.exists(warriorBodyPngKey(warrior.id)) || scene.textures.exists(warriorBodySvgKey(warrior.id));
+    if (!hasWarrior) {
+      bake(scene, warriorProceduralBodyKey(warrior.id), Math.round(BODY_W * k), Math.round(BODY_H * k), (g) => {
+        g.fillStyle(warrior.look.colour, 1).fillRoundedRect(26 * k, 46 * k, 44 * k, 44 * k, 10 * k);
+        g.fillStyle(0xd9a684, 1).fillCircle(48 * k, 30 * k, 16 * k);
+        g.fillStyle(0x1f2430, 1).fillRect(32 * k, 88 * k, 13 * k, 22 * k).fillRect(51 * k, 88 * k, 13 * k, 22 * k);
+      });
+    }
+  }
+
   bake(scene, EMBER_TEXTURE, Math.round(16 * k), Math.round(16 * k), (graphics) => {
-    graphics.fillStyle(0xffc64a, 1).fillCircle(8 * k, 8 * k, 6 * k);
-    graphics.fillStyle(0xfff1a3, 0.9).fillCircle(8 * k, 8 * k, 3 * k);
+    graphics.fillStyle(0xff6b2b, 0.95).fillCircle(8 * k, 8 * k, 6 * k);
+    graphics.fillStyle(0xffe082, 0.95).fillCircle(8 * k, 8 * k, 3 * k);
   });
   bake(scene, SMOKE_TEXTURE, Math.round(24 * k), Math.round(24 * k), (graphics) => {
-    graphics.fillStyle(0x9b8583, 0.48).fillCircle(8 * k, 14 * k, 7 * k);
-    graphics.fillStyle(0xc3aaa2, 0.34).fillCircle(15 * k, 9 * k, 7 * k);
-    graphics.fillStyle(0x75686d, 0.3).fillCircle(13 * k, 17 * k, 5 * k);
+    graphics.fillStyle(0x4b556b, 0.4).fillCircle(8 * k, 14 * k, 7 * k);
+    graphics.fillStyle(0x707c96, 0.28).fillCircle(15 * k, 9 * k, 7 * k);
+    graphics.fillStyle(0x2e3647, 0.25).fillCircle(13 * k, 17 * k, 5 * k);
+  });
+  bake(scene, FIREFLY_TEXTURE, 16, 16, (graphics) => {
+    graphics.fillStyle(0xa3e635, 0.22).fillCircle(8, 8, 7);
+    graphics.fillStyle(0xd9f99d, 0.65).fillCircle(8, 8, 3.8);
+    graphics.fillStyle(0xffffff, 0.95).fillCircle(8, 8, 1.8);
+  });
+  bake(scene, DUST_TEXTURE, 24, 24, (graphics) => {
+    graphics.fillStyle(0x94a3b8, 0.28).fillCircle(12, 13, 9);
+    graphics.fillStyle(0xcbd5e1, 0.35).fillCircle(9, 11, 6);
+    graphics.fillStyle(0x64748b, 0.24).fillCircle(16, 14, 5.5);
+  });
+  bake(scene, PARRY_SPARK_TEXTURE, 64, 64, (graphics) => {
+    graphics.fillStyle(0x38bdf8, 0.28).fillCircle(32, 32, 26);
+    graphics.fillStyle(0x7dd3fc, 0.9);
+    graphics.fillTriangle(32, 2, 36, 32, 28, 32).fillTriangle(32, 62, 36, 32, 28, 32);
+    graphics.fillTriangle(2, 32, 32, 36, 32, 28).fillTriangle(62, 32, 32, 36, 32, 28);
+    graphics.fillStyle(0xffffff, 1).fillCircle(32, 32, 7);
   });
 
   if (!scene.textures.exists(scenerySvgKey('cloud'))) {
-    bake(scene, CLOUD_TEXTURE, 160, 67, (graphics) => {
-      graphics.fillStyle(0xffffff, 0.88);
-      graphics.fillEllipse(45, 41, 73, 35).fillEllipse(77, 31, 61, 48).fillEllipse(109, 41, 69, 37);
-      graphics.fillStyle(0xfff8e9, 0.75);
-      graphics.fillEllipse(71, 23, 39, 25).fillEllipse(101, 33, 49, 23);
+    bake(scene, CLOUD_TEXTURE, 184, 74, (graphics) => {
+      graphics.fillStyle(0x192a42, 0.68);
+      graphics.fillEllipse(52, 44, 82, 34).fillEllipse(92, 34, 72, 46).fillEllipse(132, 44, 78, 34);
+      graphics.fillStyle(0x3a5478, 0.35);
+      graphics.fillEllipse(86, 26, 52, 22);
     });
   }
   const loadedBird = scenerySvgKey('bird');
@@ -184,42 +241,32 @@ export function buildArtTextures(scene: Phaser.Scene): void {
     addBirdFrames(scene, loadedBird);
   } else {
     bake(scene, BIRD_TEXTURE, 128, 48, (graphics) => {
-      graphics.lineStyle(5, 0x374c50, 1);
-      graphics.lineBetween(8, 30, 20, 17);
-      graphics.lineBetween(20, 17, 32, 30);
-      graphics.lineBetween(32, 30, 44, 17);
-      graphics.lineBetween(44, 17, 56, 30);
-      graphics.lineBetween(72, 30, 84, 18);
-      graphics.lineBetween(84, 18, 96, 30);
-      graphics.lineBetween(96, 30, 108, 18);
-      graphics.lineBetween(108, 18, 120, 30);
-      graphics.fillStyle(0xf4f4d0, 1).fillCircle(31, 30, 3).fillCircle(95, 30, 3);
+      graphics.fillStyle(0x0b101d, 1);
+      graphics.fillTriangle(8, 14, 32, 28, 56, 14);
+      graphics.fillTriangle(72, 32, 96, 18, 120, 32);
+      graphics.fillStyle(0xfef08a, 1).fillCircle(30, 25, 2).fillCircle(34, 25, 2).fillCircle(94, 23, 2).fillCircle(98, 23, 2);
     });
     addBirdFrames(scene, BIRD_TEXTURE);
   }
-  if (!scene.textures.exists(scenerySvgKey('tandoor_stall'))) {
-    bake(scene, STALL_TEXTURE, 373, 293, (graphics) => {
-      const s = 2 / 3;
-      graphics.fillStyle(0x603b32, 1).fillTriangle(20 * s, 116 * s, 280 * s, 20 * s, 540 * s, 116 * s);
-      graphics.fillStyle(0xc94f35, 1).fillTriangle(36 * s, 112 * s, 280 * s, 28 * s, 524 * s, 112 * s);
-      graphics.fillStyle(0xbd6842, 1).fillRoundedRect(78 * s, 118 * s, 404 * s, 278 * s, 12);
-      graphics.fillStyle(0xf1b85e, 1).fillRect(68 * s, 195 * s, 424 * s, 48 * s);
-      graphics.fillStyle(0x9d5436, 1).fillEllipse(280 * s, 352 * s, 166 * s, 142 * s);
-      graphics.fillStyle(0x3d2824, 1).fillEllipse(280 * s, 350 * s, 108 * s, 88 * s);
-      graphics.fillStyle(0xff8e36, 1).fillEllipse(280 * s, 360 * s, 64 * s, 46 * s);
+  if (!scene.textures.exists(scenerySvgKey('camper_van'))) {
+    bake(scene, CAMPER_TEXTURE, 440, 293, (graphics) => {
+      graphics.fillStyle(0x1e2b2f, 1).fillRoundedRect(120, 90, 280, 130, 18);
+      graphics.fillStyle(0xf59e0b, 0.85).fillRoundedRect(150, 114, 70, 44, 6).fillRoundedRect(240, 114, 80, 44, 6);
+      graphics.fillStyle(0x0e1318, 1).fillCircle(175, 224, 26).fillCircle(335, 224, 26);
     });
   }
-  bake(scene, SHIMMER_TEXTURE, 60, 6, (graphics) => {
-    graphics.fillStyle(0xeaffd7, 0.8).fillRoundedRect(0, 1, 60, 4, 2);
+  bake(scene, SHIMMER_TEXTURE, 64, 6, (graphics) => {
+    graphics.fillStyle(0x9ec5e8, 0.65).fillRoundedRect(0, 1, 64, 4, 2);
   });
-  bake(scene, FLAG_TEXTURE, 24, 28, (graphics) => {
-    graphics.fillStyle(0x4a2a1a, 1).fillTriangle(1, 0, 23, 0, 12, 27);
-    graphics.fillStyle(0xffffff, 1).fillTriangle(3, 2, 21, 2, 12, 23);
+  bake(scene, BULB_TEXTURE, 18, 24, (graphics) => {
+    graphics.fillStyle(0x1e2633, 1).fillRect(7, 0, 4, 6);
+    graphics.fillStyle(0xffb74d, 0.35).fillCircle(9, 14, 8);
+    graphics.fillStyle(0xfff3c4, 1).fillCircle(9, 14, 4.5);
   });
-  bake(scene, LANTERN_TEXTURE, 48, 48, (graphics) => {
-    graphics.fillStyle(0xffb544, 0.11).fillCircle(24, 24, 23);
-    graphics.fillStyle(0xffd879, 0.2).fillCircle(24, 24, 15);
-    graphics.fillStyle(0xfff1b3, 0.35).fillCircle(24, 24, 8);
+  bake(scene, LANTERN_TEXTURE, 64, 64, (graphics) => {
+    graphics.fillStyle(0xff7a29, 0.1).fillCircle(32, 32, 31);
+    graphics.fillStyle(0xffb347, 0.22).fillCircle(32, 32, 20);
+    graphics.fillStyle(0xffe8a3, 0.42).fillCircle(32, 32, 10);
   });
 
   buildUiTextures(scene);
@@ -227,13 +274,15 @@ export function buildArtTextures(scene: Phaser.Scene): void {
 
 function addBirdFrames(scene: Phaser.Scene, key: string): void {
   const texture = scene.textures.get(key);
-  if (!texture.has('flap-up')) texture.add('flap-up', 0, 0, 0, 64, 48);
-  if (!texture.has('flap-down')) texture.add('flap-down', 0, 64, 0, 64, 48);
+  const source = texture.getSourceImage() as { width?: number; height?: number } | null;
+  const halfW = Math.floor((source?.width ?? 128) / 2);
+  const h = Math.floor(source?.height ?? 48);
+  if (!texture.has('flap-up')) texture.add('flap-up', 0, 0, 0, halfW, h);
+  if (!texture.has('flap-down')) texture.add('flap-down', 0, halfW, 0, halfW, h);
 }
 
-// Small vector HUD icons, drawn once at their final 1080p size.
 function buildUiTextures(scene: Phaser.Scene): void {
-  const INK = 0x3a1a12;
+  const INK = 0x0b0f18;
 
   const heart = (graphics: Phaser.GameObjects.Graphics, fill: number, shine: boolean) => {
     graphics.fillStyle(INK, 1);
@@ -242,25 +291,25 @@ function buildUiTextures(scene: Phaser.Scene): void {
     graphics.fillStyle(fill, 1);
     graphics.fillCircle(21, 22, 15).fillCircle(43, 22, 15);
     graphics.fillTriangle(7, 29, 57, 29, 32, 54);
-    if (shine) graphics.fillStyle(0xffffff, 0.5).fillEllipse(16, 17, 9, 6);
+    if (shine) graphics.fillStyle(0xffffff, 0.38).fillEllipse(16, 17, 9, 6);
   };
-  bake(scene, UI_HEART, 64, 62, (graphics) => heart(graphics, 0xff4d5e, true));
-  bake(scene, UI_HEART_EMPTY, 64, 62, (graphics) => heart(graphics, 0x4a3a40, false));
+  bake(scene, UI_HEART, 64, 62, (graphics) => heart(graphics, 0xe63946, true));
+  bake(scene, UI_HEART_EMPTY, 64, 62, (graphics) => heart(graphics, 0x262e3d, false));
 
   const pip = (graphics: Phaser.GameObjects.Graphics, fill: number, shine: boolean) => {
     graphics.fillStyle(INK, 1).fillCircle(24, 24, 22);
     graphics.fillStyle(fill, 1).fillCircle(24, 24, 17);
-    if (shine) graphics.fillStyle(0xffffff, 0.55).fillEllipse(18, 17, 10, 7);
+    if (shine) graphics.fillStyle(0xffffff, 0.45).fillEllipse(18, 17, 10, 7);
   };
-  bake(scene, UI_PIP, 48, 48, (graphics) => pip(graphics, 0xffc93c, true));
-  bake(scene, UI_PIP_EMPTY, 48, 48, (graphics) => pip(graphics, 0x4a3a40, false));
+  bake(scene, UI_PIP, 48, 48, (graphics) => pip(graphics, 0xf97316, true));
+  bake(scene, UI_PIP_EMPTY, 48, 48, (graphics) => pip(graphics, 0x242c3c, false));
 
   bake(scene, UI_ARROW, 132, 96, (graphics) => {
     graphics.fillStyle(INK, 1);
     graphics.fillRect(4, 26, 84, 44).fillTriangle(70, 4, 128, 48, 70, 92);
-    graphics.fillStyle(0xffd60a, 1);
+    graphics.fillStyle(0xf97316, 1);
     graphics.fillRect(10, 32, 78, 32).fillTriangle(76, 14, 118, 48, 76, 82);
-    graphics.fillStyle(0xffffff, 0.35).fillRect(12, 34, 70, 8);
+    graphics.fillStyle(0xffffff, 0.25).fillRect(12, 34, 70, 8);
   });
 }
 
@@ -282,6 +331,15 @@ export function iconTexture(scene: Phaser.Scene, id: string): string {
   return fallbacks.find((key): key is string => key !== null && scene.textures.exists(key)) ?? proceduralIconKey(id);
 }
 
+export function warriorIconTexture(scene: Phaser.Scene, id: string): string {
+  if (!isWarriorId(id)) return iconTexture(scene, id);
+  const selected = pickWarriorIconKey(id, warriorPngs, warriorSvgs);
+  if (scene.textures.exists(selected)) return selected;
+  const fallback = warriorBodySvgKey(id);
+  if (scene.textures.exists(fallback)) return fallback;
+  return warriorProceduralBodyKey(id);
+}
+
 export function bodyArt(scene: Phaser.Scene, id: string): BodyArt {
   const selected = pickBodyKey(id, ingredientPngs, ingredientSvgs);
   if (scene.textures.exists(selected) && selected === bodySvgKey(id)) {
@@ -296,6 +354,22 @@ export function bodyArt(scene: Phaser.Scene, id: string): BodyArt {
     return { key: svgKey, ...size, originX: SVG_FEET.x / SVG_WIDTH, originY: SVG_FEET.y / SVG_HEIGHT, bakedFace: faceData(id) };
   }
   return { key: proceduralBodyKey(id), width: BODY_W, height: BODY_H, originX: 0.5, originY: 1, bakedFace: null };
+}
+
+export function warriorBodyArt(scene: Phaser.Scene, id: string): BodyArt {
+  const selected = pickWarriorBodyKey(id, warriorPngs, warriorSvgs);
+  if (scene.textures.exists(selected) && selected === warriorBodySvgKey(id)) {
+    const size = svgBodyDisplaySize();
+    return { key: selected, ...size, originX: SVG_FEET.x / SVG_WIDTH, originY: SVG_FEET.y / SVG_HEIGHT, bakedFace: warriorFaceData(id) };
+  }
+  if (scene.textures.exists(selected)) return { key: selected, width: BODY_W, height: BODY_H, originX: 0.5, originY: 1, bakedFace: null };
+
+  const svgKey = warriorBodySvgKey(id);
+  if (validWarriorNames(warriorSvgs).has(id) && scene.textures.exists(svgKey)) {
+    const size = svgBodyDisplaySize();
+    return { key: svgKey, ...size, originX: SVG_FEET.x / SVG_WIDTH, originY: SVG_FEET.y / SVG_HEIGHT, bakedFace: warriorFaceData(id) };
+  }
+  return { key: warriorProceduralBodyKey(id), width: BODY_W, height: BODY_H, originX: 0.5, originY: 1, bakedFace: null };
 }
 
 export function propTexture(scene: Phaser.Scene, name: PropName): string | null {
@@ -323,5 +397,5 @@ export function sceneryTexture(scene: Phaser.Scene, name: SceneryName): string {
   if (validScenerySvgNames(scenerySvgs).has(name) && scene.textures.exists(selected)) return selected;
   if (name === 'bird') return BIRD_TEXTURE;
   if (name === 'cloud') return CLOUD_TEXTURE;
-  return STALL_TEXTURE;
+  return CAMPER_TEXTURE;
 }

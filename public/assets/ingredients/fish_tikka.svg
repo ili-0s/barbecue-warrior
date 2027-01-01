@@ -1,33 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="160" viewBox="0 0 128 160">
   <defs>
-    <linearGradient id="fish-body" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ffe1b0"/>
-      <stop offset="0.55" stop-color="#f2a866"/>
-      <stop offset="1" stop-color="#d26d35"/>
+    <linearGradient id="ftBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d98043"/>
+      <stop offset="55%" stop-color="#8f4824"/>
+      <stop offset="100%" stop-color="#36180d"/>
     </linearGradient>
-    <linearGradient id="fish-crust" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f5c07a"/>
-      <stop offset="1" stop-color="#b85422"/>
+    <linearGradient id="ftFin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3d6346"/>
+      <stop offset="100%" stop-color="#14261c"/>
     </linearGradient>
   </defs>
-  <ellipse cx="50" cy="147" rx="10" ry="5" fill="#704228" stroke="#4a2a1a" stroke-width="3.5"/>
-  <ellipse cx="78" cy="147" rx="10" ry="5" fill="#704228" stroke="#4a2a1a" stroke-width="3.5"/>
-  <path d="M36 48L86 42Q104 42 108 62L104 124Q102 142 84 143H38Q22 142 20 124L22 66Q24 49 36 48Z" fill="url(#fish-body)" stroke="#4a2a1a" stroke-width="4.5" stroke-linejoin="round"/>
-  <path d="M23 118Q64 130 103 118L102 126Q100 140 84 141H38Q24 140 23 125Z" fill="url(#fish-crust)" opacity="0.65"/>
-  <path d="M30 62L52 50M28 82L48 70M82 128L98 116" fill="none" stroke="#8a3b14" stroke-width="5" stroke-linecap="round" opacity="0.68"/>
-  <path d="M32 68C30 82 30 98 33 110" fill="none" stroke="#fff6e0" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
-  <path d="M40 53Q46 47 50 54Q44 58 40 53Z" fill="#4fa642" stroke="#2d6626" stroke-width="1.5"/>
-  <path d="M84 56Q91 51 94 58Q88 61 84 56Z" fill="#4fa642" stroke="#2d6626" stroke-width="1.5"/>
-  <circle cx="42" cy="122" r="2.8" fill="#4fa642"/>
-  <circle cx="76" cy="128" r="2.5" fill="#4fa642"/>
-  <circle cx="94" cy="72" r="2.3" fill="#4fa642"/>
-  <ellipse cx="50" cy="99" rx="6.5" ry="4" fill="#ff8f99" opacity="0.62"/>
-  <ellipse cx="90" cy="99" rx="6.5" ry="4" fill="#ff8f99" opacity="0.62"/>
-  <ellipse id="eye-left" cx="60" cy="90" rx="5" ry="6.2" fill="#2c1810"/>
-  <ellipse id="eye-right" cx="80" cy="90" rx="5" ry="6.2" fill="#2c1810"/>
-  <circle cx="58.5" cy="87.8" r="2.1" fill="#ffffff"/>
-  <circle cx="61.5" cy="92.2" r="1" fill="#ffffff"/>
-  <circle cx="78.5" cy="87.8" r="2.1" fill="#ffffff"/>
-  <circle cx="81.5" cy="92.2" r="1" fill="#ffffff"/>
-  <path d="M65 101Q70 107 75 101" fill="none" stroke="#4a2a1a" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- Grounded clawed feet (anchor: x=64, bottom y=152) -->
+  <ellipse cx="46" cy="147" rx="10" ry="5" fill="#1c0d09" stroke="#090606" stroke-width="2.6"/>
+  <ellipse cx="82" cy="147" rx="10" ry="5" fill="#1c0d09" stroke="#090606" stroke-width="2.6"/>
+
+  <!-- Jagged dorsal fin spikes -->
+  <path d="M36 42 L26 14 L52 34 L68 12 L80 34 L100 18 L94 46 Z" fill="url(#ftFin)" stroke="#090606" stroke-width="3.2" stroke-linejoin="round"/>
+
+  <!-- Angular seared abyssal Fish Tikka wedge -->
+  <path d="M18 52 L54 32 L106 44 L114 86 L96 138 L32 140 L16 106 Z" fill="url(#ftBody)" stroke="#090606" stroke-width="4.2" stroke-linejoin="round"/>
+  <!-- Deep blackened grill stripes & bone scars -->
+  <path d="M22 66 L54 48 M78 52 L108 42 M20 118 L52 104 M78 126 L104 114" stroke="#1b0b08" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M26 78 L38 74 M94 98 L108 94" stroke="#52b788" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- Cold predator glowing cyan-amber eyes -->
+  <path d="M47 79 L68 85 L66 93 L48 91 Z" fill="#0d080c"/>
+  <path d="M72 85 L94 79 L92 91 L74 93 Z" fill="#0d080c"/>
+  <ellipse id="eye-left" cx="59" cy="86" rx="5.5" ry="3.2" fill="#38bdf8"/>
+  <ellipse id="eye-right" cx="81" cy="86" rx="5.5" ry="3.2" fill="#38bdf8"/>
+  <circle cx="61" cy="86" r="1.6" fill="#081424"/>
+  <circle cx="83" cy="86" r="1.6" fill="#081424"/>
+  <path d="M43 75 L69 83 M72 83 L97 74" stroke="#090606" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Shark-like sawtooth maw -->
+  <path d="M40 108 L68 114 L98 106 L91 128 L68 124 L46 128 Z" fill="#170406" stroke="#090606" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M45 109 L50 119 L55 111 L60 120 L66 112 L72 120 L78 111 L84 119 L90 108" fill="#f0f8ff" stroke="#090606" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M52 127 L58 119 L64 126 M74 126 L80 119 L86 127" fill="#d8e6f2" stroke="#090606" stroke-width="1.4" stroke-linejoin="round"/>
 </svg>

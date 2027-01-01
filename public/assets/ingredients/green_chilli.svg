@@ -1,25 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="160" viewBox="0 0 128 160">
   <defs>
-    <linearGradient id="chilli-body" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#48c74a"/>
-      <stop offset="0.5" stop-color="#1f8c30"/>
-      <stop offset="1" stop-color="#0f541f"/>
+    <linearGradient id="gcBody" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#1e6e28"/>
+      <stop offset="55%" stop-color="#144a1c"/>
+      <stop offset="85%" stop-color="#9e1c1c"/>
+      <stop offset="100%" stop-color="#ff3b1f"/>
     </linearGradient>
   </defs>
-  <ellipse cx="50" cy="147" rx="10" ry="5" fill="#704228" stroke="#4a2a1a" stroke-width="3.5"/>
-  <ellipse cx="78" cy="147" rx="10" ry="5" fill="#704228" stroke="#4a2a1a" stroke-width="3.5"/>
-  <path d="M74 44C77 30 85 20 96 19C99 19 101 23 97 26C89 28 84 35 82 46Z" fill="#469630" stroke="#4a2a1a" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M58 46C72 40 90 48 92 68C94 94 84 124 64 138C50 147 36 144 33 136C45 130 50 116 48 98C46 76 46 52 58 46Z" fill="url(#chilli-body)" stroke="#4a2a1a" stroke-width="4.5" stroke-linejoin="round"/>
-  <path d="M56 48Q73 36 89 52Q78 58 69 55Q61 57 56 48Z" fill="#3a8a2d" stroke="#4a2a1a" stroke-width="3.5" stroke-linejoin="round"/>
-  <path d="M56 62C54 80 56 100 52 116" fill="none" stroke="#b9ff9f" stroke-width="5" stroke-linecap="round" opacity="0.72"/>
-  <circle cx="48" cy="126" r="2.8" fill="#b9ff9f" opacity="0.72"/>
-  <ellipse cx="53" cy="87" rx="5" ry="3.2" fill="#ff8f99" opacity="0.65"/>
-  <ellipse cx="81" cy="87" rx="5" ry="3.2" fill="#ff8f99" opacity="0.65"/>
-  <ellipse id="eye-left" cx="60" cy="78" rx="4.5" ry="5.6" fill="#2c1810"/>
-  <ellipse id="eye-right" cx="74" cy="78" rx="4.5" ry="5.6" fill="#2c1810"/>
-  <circle cx="58.7" cy="76" r="1.8" fill="#ffffff"/>
-  <circle cx="61.2" cy="80" r="0.9" fill="#ffffff"/>
-  <circle cx="72.7" cy="76" r="1.8" fill="#ffffff"/>
-  <circle cx="75.2" cy="80" r="0.9" fill="#ffffff"/>
-  <path d="M63 88Q67 93 71 88" fill="none" stroke="#2c1810" stroke-width="3.2" stroke-linecap="round"/>
+
+  <!-- Grounded viper assassin feet (anchor: x=64, bottom y=152) -->
+  <ellipse cx="49" cy="147" rx="10" ry="5" fill="#160b0a" stroke="#080a08" stroke-width="2.6"/>
+  <ellipse cx="79" cy="147" rx="10" ry="5" fill="#160b0a" stroke="#080a08" stroke-width="2.6"/>
+
+  <!-- Thorny wicked curved stem -->
+  <path d="M58 34 C54 16 40 8 28 14 C38 20 46 26 52 38 Z" fill="#163818" stroke="#080a08" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M62 34 L72 14 L74 36 Z" fill="#1f4d20" stroke="#080a08" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Lean razor-curved inferno Green Chilli assassin -->
+  <path d="M44 36 C56 26 80 28 86 44 C94 68 92 108 82 140 C74 150 56 146 46 134 C38 110 34 66 44 36 Z" fill="url(#gcBody)" stroke="#080a08" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Glowing fire-heat veins along the lower body -->
+  <path d="M48 114 Q64 128 80 122 M54 130 Q66 138 76 134" fill="none" stroke="#ff9f1c" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M44 48 C42 68 44 92 48 110" fill="none" stroke="#52d669" stroke-width="2.2" stroke-linecap="round" opacity="0.5"/>
+
+  <!-- Blazing fiery assassin eyes -->
+  <path d="M48 69 L68 75 L66 83 L49 81 Z" fill="#0d0505"/>
+  <path d="M68 75 L88 68 L86 81 L69 83 Z" fill="#0d0505"/>
+  <ellipse id="eye-left" cx="59" cy="76" rx="5.1" ry="3.1" fill="#ff3b1f"/>
+  <ellipse id="eye-right" cx="75" cy="76" rx="5.1" ry="3.1" fill="#ff3b1f"/>
+  <circle cx="61" cy="76" r="1.5" fill="#fff7b2"/>
+  <circle cx="77" cy="76" r="1.5" fill="#fff7b2"/>
+  <path d="M44 64 L68 73 M68 73 L91 63" stroke="#080a08" stroke-width="4.8" stroke-linecap="round"/>
+
+  <!-- Wicked viper fang grin -->
+  <path d="M48 96 Q67 104 84 94 L80 111 Q66 116 52 110 Z" fill="#170304" stroke="#080a08" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M52 97 L57 108 L62 98 M72 98 L77 108 L82 96" fill="#fff5e0" stroke="#080a08" stroke-width="1.5" stroke-linejoin="round"/>
 </svg>

@@ -1,35 +1,43 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="160" viewBox="0 0 128 160">
   <defs>
-    <linearGradient id="cap-body" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#6fe062"/>
-      <stop offset="0.52" stop-color="#3da842"/>
-      <stop offset="1" stop-color="#1f702a"/>
+    <linearGradient id="cBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2c7a36"/>
+      <stop offset="55%" stop-color="#1b4d25"/>
+      <stop offset="100%" stop-color="#0b2413"/>
     </linearGradient>
-    <linearGradient id="cap-lobe" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#58c753"/>
-      <stop offset="1" stop-color="#278030"/>
-    </linearGradient>
-    <linearGradient id="cap-stem" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#5da83b"/>
-      <stop offset="1" stop-color="#2e6020"/>
+    <linearGradient id="cLobe" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3ca346"/>
+      <stop offset="100%" stop-color="#13381b"/>
     </linearGradient>
   </defs>
-  <ellipse cx="50" cy="147" rx="10" ry="5" fill="#704228" stroke="#4a2a1a" stroke-width="3.5"/>
-  <ellipse cx="78" cy="147" rx="10" ry="5" fill="#704228" stroke="#4a2a1a" stroke-width="3.5"/>
-  <path d="M58 50C57 36 62 24 72 20C76 19 80 23 77 28C71 31 69 39 70 50Z" fill="url(#cap-stem)" stroke="#4a2a1a" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M47 52Q64 41 81 52Q73 59 64 58Q55 59 47 52Z" fill="#3a802d" stroke="#4a2a1a" stroke-width="3.5" stroke-linejoin="round"/>
-  <path d="M22 86C20 60 32 48 48 52C56 46 72 46 80 52C96 48 108 60 106 86C105 118 98 140 82 142C75 143 70 140 64 142C58 140 53 143 46 142C30 140 23 118 22 86Z" fill="url(#cap-body)" stroke="#4a2a1a" stroke-width="4.5" stroke-linejoin="round"/>
-  <path d="M46 58C42 84 42 114 48 136" fill="none" stroke="#1d6526" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
-  <path d="M84 58C88 84 88 114 82 136" fill="none" stroke="#1d6526" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
-  <path d="M33 69C29 82 30 98 34 108" fill="none" stroke="#d5ffba" stroke-width="6" stroke-linecap="round" opacity="0.72"/>
-  <circle cx="36" cy="119" r="3.2" fill="#d5ffba" opacity="0.72"/>
-  <ellipse cx="50" cy="98" rx="6.5" ry="4" fill="#ff8a95" opacity="0.62"/>
-  <ellipse cx="90" cy="98" rx="6.5" ry="4" fill="#ff8a95" opacity="0.62"/>
-  <ellipse id="eye-left" cx="60" cy="88" rx="5" ry="6.2" fill="#2c1810"/>
-  <ellipse id="eye-right" cx="80" cy="88" rx="5" ry="6.2" fill="#2c1810"/>
-  <circle cx="58.5" cy="85.8" r="2.1" fill="#ffffff"/>
-  <circle cx="61.5" cy="90.2" r="1" fill="#ffffff"/>
-  <circle cx="78.5" cy="85.8" r="2.1" fill="#ffffff"/>
-  <circle cx="81.5" cy="90.2" r="1" fill="#ffffff"/>
-  <path d="M65 99Q70 105 75 99" fill="none" stroke="#4a2a1a" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- Grounded clawed feet (anchor: x=64, bottom y=152) -->
+  <ellipse cx="45" cy="147" rx="10" ry="5" fill="#101a12" stroke="#080d0a" stroke-width="2.6"/>
+  <ellipse cx="83" cy="147" rx="10" ry="5" fill="#101a12" stroke="#080d0a" stroke-width="2.6"/>
+
+  <!-- Thorny demonic stem horns -->
+  <path d="M56 38 C50 18 36 10 28 16 C40 20 44 30 48 42 Z" fill="#1b3a1d" stroke="#080d0a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M72 38 C78 16 94 10 102 18 C90 21 84 30 80 42 Z" fill="#1b3a1d" stroke="#080d0a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M58 40 L64 14 L74 40 Z" fill="#2c5728" stroke="#080d0a" stroke-width="3.2" stroke-linejoin="round"/>
+
+  <!-- Hulking triple-lobe armored Capsicum brute -->
+  <path d="M16 58 C12 36 36 32 48 44 C56 34 74 34 82 44 C94 32 116 38 114 62 L110 122 C108 140 90 145 78 138 C68 146 54 146 44 138 C30 145 16 136 18 118 Z" fill="url(#cBody)" stroke="#080d0a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M44 46 C54 40 74 40 84 46 L86 134 C72 142 54 142 42 134 Z" fill="url(#cLobe)" stroke="#080d0a" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Jagged shoulder spikes & charred rib scars -->
+  <path d="M15 70 L6 62 L17 86 M113 68 L122 60 L111 86" fill="#235c2a" stroke="#080d0a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M24 96 L38 106 M92 104 L106 94" stroke="#0b1a0e" stroke-width="4.5" stroke-linecap="round"/>
+
+  <!-- Burning crimson predator eyes -->
+  <path d="M46 77 L67 83 L65 91 L48 89 Z" fill="#0d070a"/>
+  <path d="M73 83 L95 76 L93 89 L75 91 Z" fill="#0d070a"/>
+  <ellipse id="eye-left" cx="58" cy="84" rx="5.5" ry="3.2" fill="#ff3b30"/>
+  <ellipse id="eye-right" cx="82" cy="84" rx="5.5" ry="3.2" fill="#ff3b30"/>
+  <circle cx="60" cy="84" r="1.6" fill="#fff2a6"/>
+  <circle cx="84" cy="84" r="1.6" fill="#fff2a6"/>
+  <path d="M43 72 L68 82 M72 82 L98 71" stroke="#080d0a" stroke-width="5.2" stroke-linecap="round"/>
+
+  <!-- Razor-toothed wide brute maw -->
+  <path d="M40 107 Q70 116 98 106 L92 126 Q70 132 46 126 Z" fill="#180508" stroke="#080d0a" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M46 109 L51 119 L56 111 L61 120 L66 112 L72 120 L77 112 L83 119 L89 109" fill="#f3f7e8" stroke="#080d0a" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M52 126 L57 118 L63 127 M75 127 L81 118 L86 126" fill="#dbe6c8" stroke="#080d0a" stroke-width="1.4" stroke-linejoin="round"/>
 </svg>

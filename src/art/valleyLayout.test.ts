@@ -79,13 +79,13 @@ describe('valley layout helpers', () => {
     expect(viewportOffset(960, 540, 1280, 720)).toEqual({ extraX: 0, extraY: 0 });
   });
 
-  it('spaces bunting flags symmetrically along the sagging eave cord', () => {
-    const pts = stallBuntingPoints(560, 440, 7);
+  it('spaces camp awning lights smoothly along the sagging cord', () => {
+    const pts = stallBuntingPoints(640, 426, 7);
     expect(pts).toHaveLength(7);
-    expect(pts[0].x).toBeCloseTo(-pts[6].x, 5);
     expect(pts[0].y).toBeCloseTo(pts[6].y, 5);
-    // Centre flag hangs lower along the sag than the outer flags
+    // Centre light hangs lower along the sag than the outer lights
     expect(pts[3].y).toBeGreaterThan(pts[0].y);
-    expect(stallBuntingPoints(560, 440, 0)).toEqual([]);
+    expect(pts[6].x).toBeGreaterThan(pts[0].x);
+    expect(stallBuntingPoints(640, 426, 0)).toEqual([]);
   });
 });

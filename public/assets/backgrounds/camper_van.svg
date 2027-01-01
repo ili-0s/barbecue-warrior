@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="426" viewBox="0 0 640 426">
+  <defs>
+    <linearGradient id="vanBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3c4d4a"/>
+      <stop offset="52%" stop-color="#273436"/>
+      <stop offset="100%" stop-color="#171f24"/>
+    </linearGradient>
+    <linearGradient id="vanRoof" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5a6c6e"/>
+      <stop offset="100%" stop-color="#2c393d"/>
+    </linearGradient>
+    <linearGradient id="cabinGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffdd85"/>
+      <stop offset="65%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="headBeam" x1="0" y1="0.5" x2="1" y2="0.5">
+      <stop offset="0%" stop-color="#ffe799" stop-opacity="0.52"/>
+      <stop offset="55%" stop-color="#fbbf24" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fireGlow" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#ff3b1f"/>
+      <stop offset="55%" stop-color="#ff8c24"/>
+      <stop offset="100%" stop-color="#fff099"/>
+    </linearGradient>
+    <radialGradient id="campPool" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff7b29" stop-opacity="0.55"/>
+      <stop offset="60%" stop-color="#f97316" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Ground shadow under camper van and campfire -->
+  <ellipse cx="360" cy="368" rx="228" ry="26" fill="#05080f" opacity="0.72"/>
+  <ellipse cx="105" cy="366" rx="88" ry="24" fill="url(#campPool)"/>
+
+  <!-- Volumetric headlight beam sweeping right -->
+  <polygon points="564,264 638,236 638,358 558,314" fill="url(#headBeam)"/>
+
+  <!-- Rear spare tire & mount -->
+  <rect x="136" y="232" width="24" height="74" rx="10" fill="#11161e" stroke="#070a10" stroke-width="4"/>
+  <rect x="140" y="246" width="10" height="46" rx="4" fill="#252f3d"/>
+
+  <!-- Expedition roof rack, cargo case & rolled tarp -->
+  <path d="M188 124 L478 124 M206 124 L206 142 M336 124 L336 142 M462 124 L462 142" stroke="#141a24" stroke-width="6" stroke-linecap="round"/>
+  <path d="M214 124 L232 94 L372 94 L390 124 Z" fill="#1e2733" stroke="#090d14" stroke-width="4" stroke-linejoin="round"/>
+  <line x1="242" y1="106" x2="362" y2="106" stroke="#e85d38" stroke-width="3.5" stroke-linecap="round"/>
+  <rect x="398" y="102" width="66" height="22" rx="10" fill="#4f5f47" stroke="#090d14" stroke-width="3.5"/>
+  <line x1="416" y1="102" x2="416" y2="124" stroke="#141a24" stroke-width="3.5"/>
+  <line x1="446" y1="102" x2="446" y2="124" stroke="#141a24" stroke-width="3.5"/>
+
+  <!-- Main overland Camper Van hull -->
+  <path d="M164 166 C164 146 180 138 202 138 L474 138 C496 138 514 150 526 174 L558 242 C568 258 572 276 572 298 L572 332 C572 342 564 348 552 348 L174 348 C164 348 158 340 158 330 L158 176 Z" fill="url(#vanBody)" stroke="#080b12" stroke-width="4.5" stroke-linejoin="round"/>
+  <!-- Upper roof trim & rugged orange-rust expedition racing stripe -->
+  <path d="M166 168 C166 149 182 141 202 141 L474 141 C492 141 508 152 518 172 L166 172 Z" fill="url(#vanRoof)"/>
+  <path d="M161 258 L568 258 L568 272 L161 272 Z" fill="#c94a29" opacity="0.92"/>
+  <path d="M161 273 L568 273 L568 280 L161 280 Z" fill="#f59e0b" opacity="0.88"/>
+  <!-- Lower matte steel armor skirt & wheel arches -->
+  <path d="M160 314 L570 314 L570 344 L160 344 Z" fill="#121720" stroke="#080b12" stroke-width="3"/>
+
+  <!-- Warm lit camper cabin windows & cockpit windshield -->
+  <rect x="190" y="182" width="96" height="62" rx="10" fill="url(#cabinGlow)" stroke="#080b12" stroke-width="4"/>
+  <rect x="304" y="182" width="110" height="62" rx="10" fill="url(#cabinGlow)" stroke="#080b12" stroke-width="4"/>
+  <!-- Cozy dark silhouettes inside cabin windows -->
+  <path d="M192 184 L216 184 L208 242 L192 242 Z M268 184 L284 184 L284 242 L274 242 Z" fill="#421d0c" opacity="0.5"/>
+  <path d="M306 232 L346 218 L368 242 L306 242 Z" fill="#5c280e" opacity="0.45"/>
+  <!-- Front cab windshield -->
+  <path d="M432 182 L494 182 C504 182 512 188 518 198 L540 244 L432 244 Z" fill="#1b2b3d" stroke="#080b12" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M446 190 L488 190 L504 234 L464 234 Z" fill="#6d99c7" opacity="0.28"/>
+
+  <!-- Side door seam & chrome handle -->
+  <path d="M422 178 L422 338 M296 178 L296 338" stroke="#0c1119" stroke-width="3"/>
+  <rect x="394" y="284" width="18" height="6" rx="3" fill="#9fb0c7" stroke="#080b12" stroke-width="1.8"/>
+
+  <!-- Retractable camp awning & telescopic poles -->
+  <path d="M132 168 L434 168 L442 184 L124 184 Z" fill="#232c38" stroke="#080b12" stroke-width="3.6" stroke-linejoin="round"/>
+  <path d="M148 168 L148 184 M192 168 L192 184 M236 168 L236 184 M280 168 L280 184 M324 168 L324 184 M368 168 L368 184 M412 168 L412 184" stroke="#e85d38" stroke-width="4" opacity="0.7"/>
+  <!-- Support poles -->
+  <line x1="138" y1="184" x2="138" y2="352" stroke="#18202c" stroke-width="5" stroke-linecap="round"/>
+  <line x1="426" y1="184" x2="426" y2="352" stroke="#18202c" stroke-width="5" stroke-linecap="round"/>
+  <!-- Sagging string-light cord (matches stallBuntingPoints: M132 184 Q282 204 432 184) -->
+  <path d="M132 184 Q282 204 432 184" fill="none" stroke="#0c1018" stroke-width="2.8"/>
+
+  <!-- Headlight, tail light, and bullbar bumper -->
+  <rect x="556" y="274" width="16" height="28" rx="5" fill="#fff4c4" stroke="#080b12" stroke-width="3"/>
+  <rect x="156" y="278" width="10" height="24" rx="3" fill="#ef4444" stroke="#080b12" stroke-width="2.6"/>
+  <path d="M562 324 L586 324 L586 346 L558 346 Z" fill="#18202c" stroke="#080b12" stroke-width="3.2" stroke-linejoin="round"/>
+
+  <!-- Knobby off-road tires -->
+  <circle cx="242" cy="346" r="40" fill="#10141c" stroke="#06080d" stroke-width="4.5"/>
+  <circle cx="242" cy="346" r="22" fill="#323d4f" stroke="#06080d" stroke-width="3"/>
+  <circle cx="242" cy="346" r="8" fill="#8fa0b5"/>
+  <circle cx="486" cy="346" r="40" fill="#10141c" stroke="#06080d" stroke-width="4.5"/>
+  <circle cx="486" cy="346" r="22" fill="#323d4f" stroke="#06080d" stroke-width="3"/>
+  <circle cx="486" cy="346" r="8" fill="#8fa0b5"/>
+
+  <!-- Stone-ring campfire & barbecue tripod beside the van (centre at x=105, y=350 -> mouth offset (-148, 94) in scaled container) -->
+  <ellipse cx="105" cy="356" rx="46" ry="15" fill="#1b1414" stroke="#070a10" stroke-width="3"/>
+  <!-- Crossed charred firewood logs -->
+  <path d="M74 358 L134 342 M76 344 L134 358" stroke="#3b2116" stroke-width="9" stroke-linecap="round"/>
+  <path d="M74 358 L134 342 M76 344 L134 358" stroke="#6b3720" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Crackling campfire flames -->
+  <path d="M78 352 C74 326 92 318 96 296 C106 314 114 294 120 318 C132 326 134 344 126 354 Z" fill="url(#fireGlow)" stroke="#6e1909" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M90 350 C90 334 102 324 106 310 C112 324 120 336 116 350 Z" fill="#fff3b0"/>
+  <!-- Ring of dark camp stones -->
+  <ellipse cx="66" cy="358" rx="13" ry="8" fill="#465163" stroke="#090d14" stroke-width="2.8"/>
+  <ellipse cx="86" cy="366" rx="14" ry="8.5" fill="#3a4454" stroke="#090d14" stroke-width="2.8"/>
+  <ellipse cx="110" cy="368" rx="15" ry="8.5" fill="#4b576b" stroke="#090d14" stroke-width="2.8"/>
+  <ellipse cx="134" cy="363" rx="13" ry="8" fill="#394352" stroke="#090d14" stroke-width="2.8"/>
+  <ellipse cx="146" cy="354" rx="11" ry="7" fill="#465163" stroke="#090d14" stroke-width="2.8"/>
+</svg>

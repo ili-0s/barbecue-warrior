@@ -1,29 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="160" viewBox="0 0 128 160">
   <defs>
-    <radialGradient id="tom-body" cx="38%" cy="35%" r="68%">
-      <stop offset="0" stop-color="#ff8a73"/>
-      <stop offset="0.45" stop-color="#ea3d33"/>
-      <stop offset="1" stop-color="#a81d1d"/>
-    </radialGradient>
-    <linearGradient id="tom-leaf" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#6dd44c"/>
-      <stop offset="1" stop-color="#2e7d2c"/>
+    <linearGradient id="tBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#c92424"/>
+      <stop offset="55%" stop-color="#8f1a1a"/>
+      <stop offset="100%" stop-color="#3d080c"/>
+    </linearGradient>
+    <linearGradient id="tCrown" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2c6e2f"/>
+      <stop offset="100%" stop-color="#112b14"/>
     </linearGradient>
   </defs>
-  <ellipse cx="50" cy="147" rx="10" ry="5" fill="#704228" stroke="#4a2a1a" stroke-width="3.5"/>
-  <ellipse cx="78" cy="147" rx="10" ry="5" fill="#704228" stroke="#4a2a1a" stroke-width="3.5"/>
-  <path d="M64 52C88 48 108 66 108 96C108 126 89 144 64 144C39 144 20 126 20 96C20 66 40 48 64 52Z" fill="url(#tom-body)" stroke="#4a2a1a" stroke-width="4.5" stroke-linejoin="round"/>
-  <path d="M61 52C60 39 65 29 73 25C76 24 79 27 76 31C70 35 68 42 68 52Z" fill="#3a852d" stroke="#4a2a1a" stroke-width="3.5" stroke-linejoin="round"/>
-  <path d="M64 49L40 42L52 57L34 66L58 61L64 72L70 61L94 66L76 57L88 42Z" fill="url(#tom-leaf)" stroke="#4a2a1a" stroke-width="3.5" stroke-linejoin="round"/>
-  <path d="M33 76C29 88 30 102 35 111" fill="none" stroke="#ffd8d0" stroke-width="6.5" stroke-linecap="round" opacity="0.78"/>
-  <circle cx="39" cy="121" r="3.4" fill="#ffd8d0" opacity="0.78"/>
-  <ellipse cx="50" cy="104" rx="6.5" ry="4" fill="#ffb0b8" opacity="0.68"/>
-  <ellipse cx="90" cy="104" rx="6.5" ry="4" fill="#ffb0b8" opacity="0.68"/>
-  <ellipse id="eye-left" cx="60" cy="94" rx="5" ry="6.2" fill="#2c1810"/>
-  <ellipse id="eye-right" cx="80" cy="94" rx="5" ry="6.2" fill="#2c1810"/>
-  <circle cx="58.5" cy="91.8" r="2.1" fill="#ffffff"/>
-  <circle cx="61.5" cy="96.2" r="1" fill="#ffffff"/>
-  <circle cx="78.5" cy="91.8" r="2.1" fill="#ffffff"/>
-  <circle cx="81.5" cy="96.2" r="1" fill="#ffffff"/>
-  <path d="M65 104Q70 111 75 104" fill="none" stroke="#4a2a1a" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- Grounded charred feet (anchor: x=64, bottom y=152) -->
+  <ellipse cx="46" cy="147" rx="10" ry="5" fill="#1f080a" stroke="#0a0506" stroke-width="2.6"/>
+  <ellipse cx="82" cy="147" rx="10" ry="5" fill="#1f080a" stroke="#0a0506" stroke-width="2.6"/>
+
+  <!-- Blood-crimson berserker Tomato body -->
+  <path d="M64 46 C94 46 112 68 110 98 C108 128 89 144 64 144 C39 144 20 128 18 98 C16 68 34 46 64 46 Z" fill="url(#tBody)" stroke="#0a0506" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Thorny dark calyx crown like demon horns -->
+  <path d="M64 48 L48 24 L56 44 L24 38 L46 56 L64 50 L82 56 L104 38 L72 44 L80 24 Z" fill="url(#tCrown)" stroke="#0a0506" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Cracked glowing lava-juice veins -->
+  <path d="M26 78 L42 84 L34 98 M102 74 L92 88 L104 104" fill="none" stroke="#ff7326" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+  <path d="M26 78 L42 84" stroke="#240507" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- Furious glowing yellow-white berserker eyes -->
+  <path d="M46 81 L68 87 L65 95 L48 93 Z" fill="#140406"/>
+  <path d="M72 87 L94 81 L92 93 L74 95 Z" fill="#140406"/>
+  <ellipse id="eye-left" cx="58" cy="88" rx="5.6" ry="3.4" fill="#ffe66d"/>
+  <ellipse id="eye-right" cx="82" cy="88" rx="5.6" ry="3.4" fill="#ffe66d"/>
+  <circle cx="60" cy="88" r="1.8" fill="#6b0000"/>
+  <circle cx="84" cy="88" r="1.8" fill="#6b0000"/>
+  <path d="M43 76 L68 86 M72 86 L97 75" stroke="#0a0506" stroke-width="5.2" stroke-linecap="round"/>
+
+  <!-- Dripping fanged roar -->
+  <path d="M44 109 Q70 118 96 109 L91 129 Q70 137 49 129 Z" fill="#1c0205" stroke="#0a0506" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M49 111 L54 123 L59 113 M81 113 L86 123 L91 111" fill="#fff7e8" stroke="#0a0506" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M62 114 L66 120 L70 114 L74 120 L78 114" fill="#ffe2cf" stroke="#0a0506" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="M56 129 L61 122 L66 130 M74 130 L79 122 L84 129" fill="#ffe2cf" stroke="#0a0506" stroke-width="1.4" stroke-linejoin="round"/>
 </svg>

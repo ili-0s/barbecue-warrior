@@ -1,5 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
-  <defs><linearGradient id="heart" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff8991"/><stop offset="1" stop-color="#e52f50"/></linearGradient></defs>
-  <path d="M48 84 13 51C-8 26 15 3 35 17l13 11 13-11C82 3 104 26 83 51Z" fill="url(#heart)" stroke="#4a2a1a" stroke-width="6" stroke-linejoin="round"/>
-  <path d="M20 29q4-11 15-7" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".85"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="hFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff4d5a"/>
+      <stop offset="60%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#88131d"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 56 L10 33 C4 26 5 15 13 11 C20 7 28 11 32 18 C36 11 44 7 51 11 C59 15 60 26 54 33 Z" fill="url(#hFill)" stroke="#090d14" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M16 17 C19 14 23 15 26 18" fill="none" stroke="#ffadb6" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
 </svg>

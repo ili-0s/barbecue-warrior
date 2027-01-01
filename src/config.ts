@@ -52,16 +52,20 @@ export const BOOTH = {
   boardRows: 10,
 };
 
-// The brawler is laid out for a 1280x720 canvas (4/3 of the original 960x540
-// design), which keeps 16:9 HD sharpness while maintaining steady 60 fps.
-// Distances and speeds below are in canvas pixels; timings are unchanged.
-// The duel above is still laid out at 960x540 and is zoomed to fit (see DuelScene).
+// The brawler is laid out in 1280x720 logical design units (4/3 of the original
+// 960x540 layout), while the WebGL canvas renders at RENDER_SCALE (1.5x = 1920x1080)
+// with camera origin (0,0) zoom so text, SVGs, and vector edges stay razor-sharp
+// at native 1080p with minimal fill-rate overhead thanks to cropped parallax bands.
 export const CANVAS = { width: 1280, height: 720 };
+export const RENDER_SCALE = 1.5; // 1920x1080 native HD backing canvas
 export const WORLD_SCALE = 4 / 3; // characters and props are drawn this much bigger than their 960x540 design
 
-// Text is rendered at up to 2x the canvas resolution, so it stays crisp when the
-// 1280x720 canvas is scaled to fit larger displays.
-export const TEXT_RESOLUTION = Math.min(typeof window === 'undefined' ? 1.5 : window.devicePixelRatio || 1.5, 2);
+// Text textures are rasterized at 2x-3x logical pixels so glyphs stay supersampled
+// and crisp even on 100%-scaled 1080p screens (dpr = 1) as well as HiDPI monitors.
+export const TEXT_RESOLUTION = Math.max(
+  2,
+  Math.min(Math.ceil((typeof window === 'undefined' ? 1.5 : window.devicePixelRatio || 1) * RENDER_SCALE), 3),
+);
 
 // Everything below belongs to the side-scrolling brawler (BrawlerScene).
 // The duel above does not read any of it.
@@ -182,67 +186,100 @@ export const FEEL = {
     stackRadiusPx: 187, // labels closer than this sideways count as the same spot
   },
   sound: { master: 0.5, music: 0.32, musicPausedScale: 0.45 },
+  dust: { poolSize: 18, lifeMs: 360, risePx: 14, driftPx: 18, startScale: 0.7, endScale: 1.5, alpha: 0.42 },
+  parrySpark: { poolSize: 6, lifeMs: 260, startScale: 0.5, endScale: 1.85 },
+  walk: { strideRadPerPx: 0.056, minSpeedPx: 12, blendInRate: 14, blendOutRate: 10 },
+};
+
+// Skill-based leaderboard scoring. Parrying is the centerpiece of high-skill play:
+// fast parries, unbroken streaks, and stun finishers pay dramatically more than plain slashes.
+export const SCORING = {
+  parryBase: 250,
+  parrySpeedCutoffMs: 750, // reactions faster than this earn a reflex bonus
+  parrySpeedBonusPerMs: 0.6,
+  parrySpeedBonusCap: 350,
+  streakStep: 0.25, // +0.25x per consecutive parry after the first
+  maxMultiplier: 3, // reaches 3.0x at a 9-parry streak
+  stunFinisherBonus: 150, // finishing a parried/stunned enemy
+  specialMultiKillBonus: 200, // per extra enemy caught in one Katana Slash special
+  pickupScale: 0.75, // skewering a drop awards this fraction of the enemy's base points × multiplier
+  survivalBonus: 500, // finishing the full 2:00 round
+  heartBonus: 150, // per remaining heart at round end
+  untouchableBonus: 1200, // surviving the full round with 0 hits taken
+  avgReflexCutoffMs: 700, // end-of-run average reaction speed bonus cutoff
+  avgReflexPerMs: 2.5,
+  avgReflexCap: 1200,
+  maxStreakBonusPer: 180,
+  gradeThresholds: {
+    'S+': 25000,
+    S: 17000,
+    A: 11000,
+    B: 6000,
+    C: 2500,
+  },
+  untouchableSPlusFloor: 20000,
 };
 
 export const ART = {
-  menu: { veilColour: 0x392b35, veilAlpha: 0.14 },
+  menu: { veilColour: 0x060a14, veilAlpha: 0.42 },
   parallax: { sky_mountains: 0, mid_hills_trees: 0.12, river_bank: 0.42, road_floor: 1 },
-  // Visible vertical bands inside the 1280x720 valley layers so transparent sky/ground isn't overdrawn 4x.
+  // Visible vertical bands inside the 1280x720 midnight jungle layers so transparent sky/ground isn't overdrawn 4x.
   layerBands: {
-    sky_mountains: { top: 0, height: 340 },
-    mid_hills_trees: { top: 192, height: 200 },
-    river_bank: { top: 320, height: 148 },
+    sky_mountains: { top: 0, height: 360 },
+    mid_hills_trees: { top: 170, height: 240 },
+    river_bank: { top: 310, height: 158 },
     road_floor: { top: 430, height: 290 },
   },
-  clouds: { poolSize: 5, driftPxPerSecond: 8, parallax: 0.08, yMin: 48, yStep: 37, width: 160, height: 67, bobPeriodMs: 1300, bobAmplitudePx: 5 },
-  birds: { poolSize: 3, driftPxPerSecond: 49, parallax: 0.04, flapPeriodMs: 280, yMin: 83, yStep: 36, frameWidth: 43, frameHeight: 32, bobPeriodMs: 370, bobAmplitudePx: 5 },
-  shimmer: { poolSize: 18, spawnEveryMs: 150, lifetimeMs: 1150, lifetimeMinScale: 0.75, lifetimeVariance: 0.5, speedPxPerSecond: 29, speedMinScale: 0.6, speedVariance: 0.8, rotationJitter: 0.06, maxAlpha: 0.68, yMin: 365, yMax: 421 },
+  clouds: { poolSize: 5, driftPxPerSecond: 7, parallax: 0.08, yMin: 52, yStep: 36, width: 184, height: 74, bobPeriodMs: 1500, bobAmplitudePx: 4 },
+  birds: { poolSize: 4, driftPxPerSecond: 58, parallax: 0.05, flapPeriodMs: 240, yMin: 74, yStep: 34, frameWidth: 44, frameHeight: 32, bobPeriodMs: 320, bobAmplitudePx: 6 },
+  shimmer: { poolSize: 20, spawnEveryMs: 140, lifetimeMs: 1350, lifetimeMinScale: 0.75, lifetimeVariance: 0.5, speedPxPerSecond: 24, speedMinScale: 0.6, speedVariance: 0.8, rotationJitter: 0.08, maxAlpha: 0.55, yMin: 366, yMax: 422 },
+  fireflies: { poolSize: 18, yMin: 265, yMax: 445, driftSpeed: 18, pulsePeriodMs: 1400 },
   stall: {
-    width: 373,
+    width: 440,
     height: 293,
-    baseY: 339, // roadside verge along the top curb of the walkable floor
-    homeY: 393, // hero landmark position on the Home screen
-    homeX: 1080,
-    firstX: 227,
+    baseY: 346, // parked along the moonlit jungle roadside clearing
+    homeY: 406, // hero landmark position on the Home screen
+    homeX: 1030,
+    firstX: 250,
     everyPx: 2400,
-    mouthX: 0, // centre of the open clay tandoor mouth inside tandoor_stall.svg
-    mouthY: 51,
-    particleSpreadPx: 9,
-    flagCount: 7,
-    flagSwayDeg: 7,
-    flagPeriodMs: 1500,
-    flagBobPx: 1.7,
-    lanternOffsetX: 144,
-    lanternOffsetY: -16,
-    lanternPulseMs: 1200,
-    lanternBaseAlpha: 0.55,
-    lanternAlphaPulse: 0.22,
+    mouthX: -148, // stone-ring campfire beside the camper van awning
+    mouthY: 94,
+    particleSpreadPx: 14,
+    flagCount: 7, // warm camp string bulbs hanging along the van's side awning
+    flagSwayDeg: 5,
+    flagPeriodMs: 1700,
+    flagBobPx: 1.4,
+    lanternOffsetX: 158, // camper van headlights + campfire warm glow
+    lanternOffsetY: 56,
+    lanternPulseMs: 1100,
+    lanternBaseAlpha: 0.62,
+    lanternAlphaPulse: 0.2,
   },
   embers: {
-    poolSize: 22,
-    spawnEveryMs: 170,
-    lifetimeMs: 1350,
-    lifetimeVariance: 0.28,
-    speedY: -56,
-    speedVariance: 0.28,
-    driftX: 32,
-    spinSpeed: 0.8,
+    poolSize: 26,
+    spawnEveryMs: 135,
+    lifetimeMs: 1450,
+    lifetimeVariance: 0.3,
+    speedY: -62,
+    speedVariance: 0.3,
+    driftX: 34,
+    spinSpeed: 0.9,
     minScale: 0.6,
-    maxScale: 1.15,
-    alpha: 0.9,
+    maxScale: 1.25,
+    alpha: 0.95,
   },
   smoke: {
     poolSize: 10,
-    spawnEveryMs: 420,
-    lifetimeMs: 2600,
+    spawnEveryMs: 400,
+    lifetimeMs: 2800,
     lifetimeVariance: 0.28,
-    speedY: -29,
+    speedY: -31,
     speedVariance: 0.28,
-    driftX: 11,
+    driftX: 14,
     spinSpeed: 0.8,
     minScale: 0.7,
-    maxScale: 1.3,
-    scaleGrowth: 0.8,
-    alpha: 0.45,
+    maxScale: 1.35,
+    scaleGrowth: 0.9,
+    alpha: 0.36,
   },
 };

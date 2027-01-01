@@ -1,27 +1,41 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="160" viewBox="0 0 128 160">
   <defs>
-    <radialGradient id="onion-body" cx="42%" cy="38%" r="65%">
-      <stop offset="0" stop-color="#f2c4e8"/>
-      <stop offset="0.45" stop-color="#bd62a9"/>
-      <stop offset="1" stop-color="#752b6e"/>
-    </radialGradient>
+    <linearGradient id="oBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#803782"/>
+      <stop offset="55%" stop-color="#4b1f4c"/>
+      <stop offset="100%" stop-color="#210d26"/>
+    </linearGradient>
+    <linearGradient id="oSprout" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#76c442"/>
+      <stop offset="100%" stop-color="#254a1a"/>
+    </linearGradient>
   </defs>
-  <ellipse cx="50" cy="147" rx="10" ry="5" fill="#704228" stroke="#4a2a1a" stroke-width="3.5"/>
-  <ellipse cx="78" cy="147" rx="10" ry="5" fill="#704228" stroke="#4a2a1a" stroke-width="3.5"/>
-  <path d="M60 44C55 30 48 22 44 19C52 20 59 27 64 38C69 26 76 19 84 18C79 25 73 33 69 44Z" fill="#63b548" stroke="#4a2a1a" stroke-width="3.5" stroke-linejoin="round"/>
-  <path d="M64 38C72 52 104 68 104 102C104 128 86 144 64 144C42 144 24 128 24 102C24 68 56 52 64 38Z" fill="url(#onion-body)" stroke="#4a2a1a" stroke-width="4.5" stroke-linejoin="round"/>
-  <path d="M62 46C44 68 38 112 52 140" fill="none" stroke="#f7dcf2" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
-  <path d="M66 46C84 68 90 112 76 140" fill="none" stroke="#662260" stroke-width="3.5" stroke-linecap="round" opacity="0.45"/>
-  <path d="M56 54C36 74 32 108 42 134" fill="none" stroke="#662260" stroke-width="3" stroke-linecap="round" opacity="0.35"/>
-  <path d="M36 86C34 98 36 110 41 118" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" opacity="0.7"/>
-  <circle cx="44" cy="126" r="2.8" fill="#ffffff" opacity="0.7"/>
-  <ellipse cx="51" cy="105" rx="6" ry="3.8" fill="#ff96ab" opacity="0.68"/>
-  <ellipse cx="87" cy="105" rx="6" ry="3.8" fill="#ff96ab" opacity="0.68"/>
-  <ellipse id="eye-left" cx="60" cy="96" rx="4.8" ry="6" fill="#2c1810"/>
-  <ellipse id="eye-right" cx="78" cy="96" rx="4.8" ry="6" fill="#2c1810"/>
-  <circle cx="58.5" cy="93.8" r="2" fill="#ffffff"/>
-  <circle cx="61.5" cy="98.2" r="0.9" fill="#ffffff"/>
-  <circle cx="76.5" cy="93.8" r="2" fill="#ffffff"/>
-  <circle cx="79.5" cy="98.2" r="0.9" fill="#ffffff"/>
-  <path d="M64 106Q69 112 74 106" fill="none" stroke="#4a2a1a" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- Grounded dark root-feet (anchor: x=64, bottom y=152) -->
+  <ellipse cx="47" cy="147" rx="10" ry="5" fill="#170b1a" stroke="#08060a" stroke-width="2.6"/>
+  <ellipse cx="81" cy="147" rx="10" ry="5" fill="#170b1a" stroke="#08060a" stroke-width="2.6"/>
+
+  <!-- Wicked spiked sprout crown -->
+  <path d="M58 46 L42 12 L58 34 L64 8 L72 34 L88 14 L72 46 Z" fill="url(#oSprout)" stroke="#08060a" stroke-width="3.2" stroke-linejoin="round"/>
+
+  <!-- Sinister venomous purple Onion bulb -->
+  <path d="M64 38 C79 52 106 68 106 100 C106 128 89 144 64 144 C39 144 22 128 22 100 C22 68 49 52 64 38 Z" fill="url(#oBody)" stroke="#08060a" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Deep dark bulb veins & sinister sheen -->
+  <path d="M64 42 C50 66 42 98 48 140 M64 42 C78 66 86 98 80 140 M64 42 C36 68 28 100 36 134 M64 42 C92 68 100 100 92 134" fill="none" stroke="#1c0821" stroke-width="3" opacity="0.85"/>
+  <path d="M50 58 C40 72 36 90 38 108" fill="none" stroke="#c874d4" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+  <!-- Tangled toxic root tendrils -->
+  <path d="M36 134 L24 146 M92 134 L104 145" stroke="#2d1333" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- Glowing toxic-magenta / ember slit eyes -->
+  <path d="M48 85 L68 91 L66 99 L49 97 Z" fill="#0d0510"/>
+  <path d="M72 91 L92 84 L90 97 L73 99 Z" fill="#0d0510"/>
+  <ellipse id="eye-left" cx="59" cy="92" rx="5.2" ry="3.1" fill="#ff2e93"/>
+  <ellipse id="eye-right" cx="80" cy="92" rx="5.2" ry="3.1" fill="#ff2e93"/>
+  <circle cx="61" cy="92" r="1.5" fill="#fff0f8"/>
+  <circle cx="82" cy="92" r="1.5" fill="#fff0f8"/>
+  <path d="M45 81 L68 90 M72 90 L94 80" stroke="#08060a" stroke-width="4.8" stroke-linecap="round"/>
+
+  <!-- Wicked jagged sneer -->
+  <path d="M48 117 L59 111 L70 116 L82 110 L92 116 L83 127 L70 123 L57 127 Z" fill="#180412" stroke="#08060a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M53 114 L57 122 L61 114 M78 113 L82 122 L86 113" fill="#f7e8ff" stroke="#08060a" stroke-width="1.5" stroke-linejoin="round"/>
 </svg>
